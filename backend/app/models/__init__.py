@@ -10,6 +10,8 @@ from app.models.staff_unit_assignment import StaffUnitAssignment
 from app.models.bill import Bill
 from app.models.tracking_event import TrackingEvent
 from app.models.permitted_transition import PermittedTransition
+from app.models.notification import Notification
+from app.models.bill_attachment import BillAttachment
 
 __all__ = [
     "Base",

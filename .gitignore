@@ -1,5 +1,5 @@
 
-# Python
+# Python cache
 __pycache__/
 *.py[cod]
 *.pyo
@@ -16,13 +16,15 @@ backend/venv_new/
 .env.*
 !.env.example
 
-# Testing
+# Testing and coverage
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 
-# IDE
+# IDE and editor
 .vscode/
+.idea/
 
 # Logs
 *.log
@@ -32,12 +34,27 @@ build/
 dist/
 *.egg-info/
 
-# Next.js
+# Next.js and Node
 node_modules/
 .next/
 out/
+.turbo/
+.vercel/
 
 # Local uploads and temporary files
 uploads/
+backend/uploads/
 tmp/
 temp/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local database and backup files
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.dump
