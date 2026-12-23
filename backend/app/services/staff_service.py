@@ -85,7 +85,7 @@ def get_staff_members(
             )
         )
 
-    query = query.order_by(StaffUser.full_name.asc())
+    query = query.order_by(StaffUser.full_name.asc(), StaffUser.id.asc())
     query = query.offset(skip).limit(limit)
 
     return list(db.scalars(query).all())

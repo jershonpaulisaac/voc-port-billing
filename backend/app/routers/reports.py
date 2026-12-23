@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.core.dependencies import require_permission
+from app.services.bill_access_service import assigned_workflow_unit_ids, is_system_wide_bill_viewer, staff_role_codes
 
 from app.schemas.report import (
     ReportSummary,
@@ -50,7 +51,8 @@ def report_summary(
 ):
     validate_dates(from_date, to_date)
 
-    return get_report_summary(db, from_date, to_date)
+    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    return get_report_summary(db, from_date, to_date, scope)
 
 
 @router.get(
@@ -65,7 +67,8 @@ def department_report(
 ):
     validate_dates(from_date, to_date)
 
-    return get_department_report(db, from_date, to_date)
+    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    return get_department_report(db, from_date, to_date, scope)
 
 
 @router.get(
@@ -80,7 +83,8 @@ def workflow_unit_report(
 ):
     validate_dates(from_date, to_date)
 
-    return get_workflow_unit_report(db, from_date, to_date)
+    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    return get_workflow_unit_report(db, from_date, to_date, scope)
 
 
 @router.get("/bills/export")
@@ -92,7 +96,8 @@ def export_bill_report(
 ):
     validate_dates(from_date, to_date)
 
-    bills = get_bill_report(db, from_date, to_date)
+    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    bills = get_bill_report(db, from_date, to_date, scope)
 
     output = StringIO()
     writer = csv.writer(output)

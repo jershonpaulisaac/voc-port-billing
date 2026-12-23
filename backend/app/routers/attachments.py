@@ -15,8 +15,10 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.core.dependencies import (
     get_current_vendor,
+    get_current_staff,
     require_permission,
 )
+from app.services.bill_access_service import get_viewable_bill, require_bill_action_access
 from app.schemas.attachment import AttachmentResponse
 from app.services.attachment_service import (
     create_attachment,
@@ -75,11 +77,11 @@ async def upload_bill_attachment(
     bill_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    current_staff=Depends(
-        require_permission("bills.update_tracking")
-    ),
+    current_staff=Depends(get_current_staff),
 ):
     try:
+        bill = get_viewable_bill(db, bill_id, current_staff)
+        require_bill_action_access(db, bill, current_staff)
         content = await file.read(MAX_FILE_SIZE + 1)
 
         if len(content) > MAX_FILE_SIZE:
@@ -108,10 +110,9 @@ async def upload_bill_attachment(
 def list_bill_attachments(
     bill_id: int,
     db: Session = Depends(get_db),
-    current_staff=Depends(
-        require_permission("bills.view_all")
-    ),
+    current_staff=Depends(get_current_staff),
 ):
+    get_viewable_bill(db, bill_id, current_staff)
     return get_bill_attachments(db, bill_id)
 
 
@@ -122,10 +123,9 @@ def download_staff_attachment(
     bill_id: int,
     attachment_id: int,
     db: Session = Depends(get_db),
-    current_staff=Depends(
-        require_permission("bills.view_all")
-    ),
+    current_staff=Depends(get_current_staff),
 ):
+    get_viewable_bill(db, bill_id, current_staff)
     attachment = get_staff_attachment(
         db, bill_id, attachment_id
     )

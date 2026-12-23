@@ -14,7 +14,16 @@ from app.database import get_db
 from app.models import StaffUser
 from app.schemas.bill import BillCreate, BillResponse
 from app.services.bill_service import register_bill
-from app.core.dependencies import require_permission
+from app.core.dependencies import get_current_staff, require_permission
+from app.services.bill_access_service import (
+    get_viewable_bill,
+    require_bill_registration_access,
+    require_bill_action_access,
+    scope_bill_query,
+)
+from app.models import Bill, PermittedTransition, WorkflowUnit
+from sqlalchemy import select
+from app.schemas.transition import TransitionResponse
 
 from app.schemas.tracking import (
     TrackingUpdate,
@@ -41,10 +50,9 @@ router = APIRouter(
 def create_bill(
     bill_data: BillCreate,
     db: Session = Depends(get_db),
-    staff: StaffUser = Depends(
-        require_permission("bills.register")
-    ),
+    staff: StaffUser = Depends(get_current_staff),
 ):
+    require_bill_registration_access(staff)
     return register_bill(
         db=db,
         bill_data=bill_data,
@@ -56,33 +64,10 @@ def list_bills(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
-    staff: StaffUser = Depends(
-        require_permission("bills.view_all")
-    ),
+    staff: StaffUser = Depends(get_current_staff),
 ):
-    return get_bills(
-        db=db,
-        skip=skip,
-        limit=limit,
-    )
-
-@router.get("/{bill_id}", response_model=BillResponse)
-def get_staff_bill(
-    bill_id: int,
-    db: Session = Depends(get_db),
-    staff: StaffUser = Depends(
-        require_permission("bills.view_all")
-    ),
-):
-    bill = get_bill_by_id(db=db, bill_id=bill_id)
-
-    if bill is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Bill not found",
-        )
-
-    return bill
+    query = scope_bill_query(db, select(Bill), staff)
+    return list(db.scalars(query.order_by(Bill.registered_at.desc(), Bill.id.desc()).offset(skip).limit(limit)).all())
 
 @router.get("/vendor/my", response_model=list[BillResponse])
 def list_vendor_bills(
@@ -118,6 +103,37 @@ def get_vendor_bill(
 
     return bill
 
+@router.get(
+    "/vendor/my/{bill_id}/tracking-history",
+    response_model=list[VendorTrackingHistoryResponse],
+)
+def get_vendor_tracking_history(
+    bill_id: int,
+    db: Session = Depends(get_db),
+    vendor: Vendor = Depends(get_current_vendor),
+):
+    bill = get_bill_by_id(
+        db=db,
+        bill_id=bill_id,
+        vendor_id=vendor.id,
+    )
+
+    if bill is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Bill not found",
+        )
+
+    return get_tracking_history(db=db, bill_id=bill_id)
+
+@router.get("/{bill_id}", response_model=BillResponse)
+def get_staff_bill(
+    bill_id: int,
+    db: Session = Depends(get_db),
+    staff: StaffUser = Depends(get_current_staff),
+):
+    return get_viewable_bill(db, bill_id, staff)
+
 @router.patch("/{bill_id}/tracking")
 def update_tracking(
     bill_id: int,
@@ -127,6 +143,7 @@ def update_tracking(
         require_permission("bills.update_tracking")
     ),
 ):
+    get_viewable_bill(db, bill_id, staff)
     event = update_bill_tracking(
         db=db,
         bill_id=bill_id,
@@ -144,6 +161,26 @@ def update_tracking(
         "event_at": event.event_at,
     }
 
+
+@router.get("/{bill_id}/available-transitions", response_model=list[TransitionResponse])
+def available_bill_transitions(
+    bill_id: int,
+    db: Session = Depends(get_db),
+    staff: StaffUser = Depends(require_permission("bills.update_tracking")),
+):
+    bill = get_viewable_bill(db, bill_id, staff)
+    require_bill_action_access(db, bill, staff)
+    return list(db.scalars(
+        select(PermittedTransition).join(
+            WorkflowUnit, WorkflowUnit.id == PermittedTransition.target_unit_id
+        ).where(
+            PermittedTransition.source_unit_id == bill.current_workflow_unit_id,
+            PermittedTransition.source_status == bill.current_status,
+            PermittedTransition.is_active.is_(True),
+            WorkflowUnit.is_active.is_(True),
+        ).order_by(PermittedTransition.id)
+    ).all())
+
 @router.get(
     "/{bill_id}/tracking-history",
     response_model=list[StaffTrackingHistoryResponse],
@@ -151,41 +188,7 @@ def update_tracking(
 def staff_tracking_history(
     bill_id: int,
     db: Session = Depends(get_db),
-    staff: StaffUser = Depends(
-        require_permission("bills.view_all")
-    ),
+    staff: StaffUser = Depends(get_current_staff),
 ):
-    bill = get_bill_by_id(db=db, bill_id=bill_id)
-
-    if bill is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Bill not found",
-        )
-
+    get_viewable_bill(db, bill_id, staff)
     return get_tracking_history(db=db, bill_id=bill_id)
-
-
-
-@router.get("/", response_model=list[BillResponse])
-def list_bills(
-    skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
-    search: str | None = Query(default=None, max_length=100),
-    department_id: int | None = Query(default=None, gt=0),
-    workflow_unit_id: int | None = Query(default=None, gt=0),
-    status: str | None = Query(default=None, max_length=50),
-    db: Session = Depends(get_db),
-    current_staff: StaffUser = Depends(
-        require_permission("bills.view_all")
-    ),
-):
-    return get_bills(
-        db=db,
-        skip=skip,
-        limit=limit,
-        search=search,
-        department_id=department_id,
-        workflow_unit_id=workflow_unit_id,
-        status=status,
-    )

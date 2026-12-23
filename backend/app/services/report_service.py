@@ -43,6 +43,7 @@ def get_report_summary(
     db: Session,
     from_date: date | None = None,
     to_date: date | None = None,
+    workflow_unit_ids: list[int] | None = None,
 ):
     """Return overall bill statistics for the selected period."""
 
@@ -86,6 +87,8 @@ def get_report_summary(
     )
 
     query = _apply_date_filter(query, from_date, to_date)
+    if workflow_unit_ids is not None:
+        query = query.where(Bill.current_workflow_unit_id.in_(workflow_unit_ids))
 
     result = db.execute(query).mappings().one()
 
@@ -96,6 +99,7 @@ def get_department_report(
     db: Session,
     from_date: date | None = None,
     to_date: date | None = None,
+    workflow_unit_ids: list[int] | None = None,
 ):
     """
     Return bill counts grouped by department.
@@ -107,6 +111,8 @@ def get_department_report(
     _validate_date_range(from_date, to_date)
 
     join_condition = Bill.department_id == Department.id
+    if workflow_unit_ids is not None:
+        join_condition = and_(join_condition, Bill.current_workflow_unit_id.in_(workflow_unit_ids))
 
     date_conditions = []
 
@@ -157,6 +163,12 @@ def get_department_report(
         .order_by(Department.name)
     )
 
+    if workflow_unit_ids is not None:
+        department_ids = select(WorkflowUnit.department_id).where(
+            WorkflowUnit.id.in_(workflow_unit_ids), WorkflowUnit.department_id.is_not(None)
+        )
+        query = query.where(Department.id.in_(department_ids))
+
     results = db.execute(query).mappings().all()
 
     return [dict(row) for row in results]
@@ -166,6 +178,7 @@ def get_workflow_unit_report(
     db: Session,
     from_date: date | None = None,
     to_date: date | None = None,
+    workflow_unit_ids: list[int] | None = None,
 ):
     """
     Return bill counts grouped by current workflow unit.
@@ -176,6 +189,8 @@ def get_workflow_unit_report(
     _validate_date_range(from_date, to_date)
 
     join_condition = Bill.current_workflow_unit_id == WorkflowUnit.id
+    if workflow_unit_ids is not None:
+        join_condition = and_(join_condition, Bill.current_workflow_unit_id.in_(workflow_unit_ids))
 
     date_conditions = []
 
@@ -205,6 +220,9 @@ def get_workflow_unit_report(
         .order_by(WorkflowUnit.name)
     )
 
+    if workflow_unit_ids is not None:
+        query = query.where(WorkflowUnit.id.in_(workflow_unit_ids))
+
     results = db.execute(query).mappings().all()
 
     return [dict(row) for row in results]
@@ -214,6 +232,7 @@ def get_bill_report(
     db: Session,
     from_date: date | None = None,
     to_date: date | None = None,
+    workflow_unit_ids: list[int] | None = None,
 ):
     """
     Return detailed bill records for CSV export.
@@ -248,6 +267,8 @@ def get_bill_report(
     )
 
     query = _apply_date_filter(query, from_date, to_date)
+    if workflow_unit_ids is not None:
+        query = query.where(Bill.current_workflow_unit_id.in_(workflow_unit_ids))
 
     results = db.execute(query).mappings().all()
 

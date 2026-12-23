@@ -8,10 +8,10 @@ from app.models import (
     WorkflowUnit,
     TrackingEvent,
     PermittedTransition,
-    StaffUnitAssignment,
 )
 from app.schemas.tracking import TrackingUpdate
 from app.services.notification_service import create_notification
+from app.services.bill_access_service import require_bill_action_access
 
 
 def update_bill_tracking(
@@ -51,26 +51,8 @@ def update_bill_tracking(
                 detail="Active staff account not found.",
             )
 
-        is_admin = any(
-            role.code == "ADMIN"
-            for role in staff.roles
-        )
-
-        # 3. Verify staff unit assignment
-        if not is_admin:
-            assignment = db.scalar(
-                select(StaffUnitAssignment).where(
-                    StaffUnitAssignment.staff_id == staff_id,
-                    StaffUnitAssignment.workflow_unit_id
-                    == bill.current_workflow_unit_id,
-                )
-            )
-
-            if assignment is None:
-                raise HTTPException(
-                    status_code=403,
-                    detail="You are not assigned to the bill's current workflow unit.",
-                )
+        # 3. Verify role and current workflow-unit assignment.
+        require_bill_action_access(db, bill, staff)
 
         # 4. Validate destination workflow unit
         new_unit = db.scalar(

@@ -107,6 +107,21 @@ def get_current_vendor(
     return vendor
 
 
+def get_current_staff_or_vendor(
+    payload: dict = Depends(get_token_payload),
+    db: Session = Depends(get_db),
+):
+    account_type = payload.get("account_type")
+    if account_type == "staff":
+        return get_current_staff(payload, db)
+    if account_type == "vendor":
+        return get_current_vendor(payload, db)
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Authenticated port account required",
+    )
+
+
 def require_permission(permission_code: str):
     def permission_checker(
         staff: StaffUser = Depends(get_current_staff)

@@ -6,6 +6,7 @@ from app.routers import (
     auth,
     bills,
     workflow_units,
+    departments,
     dashboard,
     vendors,
     staff,
@@ -40,6 +41,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(bills.router)
 app.include_router(workflow_units.router)
+app.include_router(departments.router)
 app.include_router(dashboard.router)
 app.include_router(vendors.router)
 app.include_router(staff.router)

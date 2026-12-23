@@ -1,5 +1,6 @@
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, status, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -11,6 +12,8 @@ from app.schemas.staff import (
     StaffRoleAssignment,
     StaffUnitAssignmentCreate,
     StaffStatusUpdate,
+    StaffDirectoryResponse,
+    RoleResponse,
 )
 
 from app.services.staff_service import (
@@ -22,6 +25,7 @@ from app.services.staff_service import (
 )
 
 from app.models.staff_unit_assignment import StaffUnitAssignment
+from app.models.role import Role
 from app.schemas.workflow_unit import WorkflowUnitResponse
 
 
@@ -40,7 +44,15 @@ def create_staff_account(
     return create_staff(db, staff_data)
 
 
-@router.get("/", response_model=list[StaffResponse])
+@router.get("/roles", response_model=list[RoleResponse])
+def list_roles(
+    db: Session = Depends(get_db),
+    current_staff=Depends(require_permission("users.manage")),
+):
+    return db.scalars(select(Role).order_by(Role.code.asc())).all()
+
+
+@router.get("/", response_model=list[StaffDirectoryResponse])
 def list_staff(
     search: str | None = None,
     skip: int = Query(default=0, ge=0),
@@ -48,7 +60,43 @@ def list_staff(
     db: Session = Depends(get_db),
     current_staff=Depends(require_permission("users.manage")),
 ):
-    return get_staff_members(db, search, skip, limit)
+    members = get_staff_members(db, search, skip, limit)
+    staff_ids = [member.id for member in members]
+    assignments = []
+    if staff_ids:
+        assignments = db.scalars(
+            select(StaffUnitAssignment)
+            .where(StaffUnitAssignment.staff_id.in_(staff_ids))
+            .order_by(StaffUnitAssignment.assigned_at.asc(), StaffUnitAssignment.id.asc())
+        ).all()
+    assignments_by_staff: dict[int, list[StaffUnitAssignment]] = {}
+    for assignment in assignments:
+        assignments_by_staff.setdefault(assignment.staff_id, []).append(assignment)
+
+    return [
+        {
+            "id": member.id,
+            "employee_code": member.employee_code,
+            "full_name": member.full_name,
+            "username": member.username,
+            "email": member.email,
+            "is_active": member.is_active,
+            "roles": [
+                {"id": role.id, "code": role.code, "name": role.name}
+                for role in member.roles
+            ],
+            "assigned_units": [
+                {
+                    "id": assignment.id,
+                    "workflow_unit_id": assignment.workflow_unit_id,
+                    "unit_name": assignment.workflow_unit.name,
+                    "assigned_at": assignment.assigned_at,
+                }
+                for assignment in assignments_by_staff.get(member.id, [])
+            ],
+        }
+        for member in members
+    ]
 
 
 @router.patch("/{staff_id}/roles", response_model=StaffResponse)
@@ -113,4 +161,9 @@ def change_staff_status(
     db: Session = Depends(get_db),
     current_staff=Depends(require_permission("users.manage")),
 ):
+    if staff_id == current_staff.id and not status_data.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="You cannot deactivate your own account.",
+        )
     return update_staff_status(db, staff_id, status_data.is_active)

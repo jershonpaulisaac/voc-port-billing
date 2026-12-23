@@ -1,4 +1,6 @@
 
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field, EmailStr
 
 
@@ -36,3 +38,27 @@ class StaffStatusUpdate(BaseModel):
 
 class StaffManagementResponse(StaffResponse):
     role_ids: list[int]
+
+
+class RoleSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+
+
+class StaffUnitSummary(BaseModel):
+    id: int
+    workflow_unit_id: int
+    unit_name: str
+    assigned_at: datetime
+
+
+class StaffDirectoryResponse(StaffResponse):
+    roles: list[RoleSummary]
+    assigned_units: list[StaffUnitSummary]
+
+
+class RoleResponse(RoleSummary):
+    description: str | None

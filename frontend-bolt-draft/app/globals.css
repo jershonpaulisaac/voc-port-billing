@@ -1,0 +1,102 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 95%;
+  --foreground: 210 25% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 25% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 25% 15%;
+  --primary: 188 47% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 205 34% 84%;
+  --secondary-foreground: 198 44% 24%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 210 12% 42%;
+  --accent: 168 40% 50%;
+  --accent-foreground: 172 45% 15%;
+  --destructive: 0 68% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 210 18% 89%;
+  --input: 210 18% 84%;
+  --ring: 188 47% 32%;
+  --radius: 0.375rem;
+  --success: 168 40% 40%;
+  --success-foreground: 0 0% 100%;
+  --warning: 36 84% 42%;
+  --warning-foreground: 0 0% 100%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'cv02', 'cv03', 'cv04';
+  }
+}
+
+@layer utilities {
+  .bg-dotted {
+    background-image: radial-gradient(
+      rgba(43, 103, 119, 0.14) 1px,
+      transparent 1px
+    );
+    background-size: 20px 20px;
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .landing-enter {
+    animation: landing-enter 650ms ease-out both;
+  }
+
+  .landing-enter-delayed {
+    animation-delay: 120ms;
+  }
+}
+
+/* Fine monochromatic photographic grain */
+.landing-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.13;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@keyframes landing-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

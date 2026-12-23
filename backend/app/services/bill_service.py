@@ -163,7 +163,7 @@ def get_bills(
         )
 
     # Latest registered bills first
-    query = query.order_by(Bill.registered_at.desc())
+    query = query.order_by(Bill.registered_at.desc(), Bill.id.desc())
 
     # Pagination
     query = query.offset(skip).limit(limit)
