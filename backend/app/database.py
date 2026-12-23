@@ -3,6 +3,7 @@ import os
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 from app.models.base import Base
@@ -12,7 +13,15 @@ load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL is missing from the .env file")
+    raise RuntimeError("DATABASE_URL is missing from the environment")
+
+# Explicitly use Psycopg 3 with SQLAlchemy.
+db_url = make_url(DATABASE_URL)
+
+if db_url.drivername in ("postgres", "postgresql"):
+    db_url = db_url.set(drivername="postgresql+psycopg")
+
+DATABASE_URL = str(db_url)
 
 engine = create_engine(
     DATABASE_URL,
