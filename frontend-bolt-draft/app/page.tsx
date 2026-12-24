@@ -35,30 +35,32 @@ export default function LandingPage() {
       <div className="landing-grain" aria-hidden="true" />
 
       {/* White institutional header */}
+     
 {/* White institutional header */}
+
 
 <header className="relative z-10 w-full border-b border-slate-200 bg-white">
   <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 sm:gap-5 sm:px-6 lg:px-10">
     {/* Left: Emblem of India and VOC Port logo */}
-<div className="flex shrink-0 items-center gap-2 sm:gap-3">
-  <Image
-    src="/images/Emblem_of_India.svg"
-    alt="Emblem of India"
-    width={55}
-    height={65}
-    className="h-9 w-auto object-contain sm:h-12"
-  />
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <Image
+        src="/images/Emblem_of_India.svg"
+        alt="Emblem of India"
+        width={65}
+        height={75}
+        className="h-16 w-17 object-contain sm:h-15 sm:w-15"
+      />
 
-  <Logo />
-</div>
+      <Logo />
+    </div>
 
     {/* Centre: System title */}
     <div className="min-w-0 text-center">
       <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#19364b] sm:text-sm sm:tracking-[0.16em]">
-        Invoice Management System
+        Invoice Tracking
       </p>
       <p className="mt-1 text-[8px] font-medium tracking-wide text-slate-500 sm:text-[10px]">
-        V.O. Chidambaranar Port Authority
+        by V.O.C Port Authority
       </p>
     </div>
 
@@ -67,20 +69,21 @@ export default function LandingPage() {
       <Image
         src="/images/swatchbharath.png"
         alt="Swachh Bharat"
-        width={60}
-        height={60}
-        className="h-8 w-8 object-contain sm:h-11 sm:w-11"
+        width={100}
+        height={100}
+        className="h-15 w-15 object-contain sm:h-19 sm:w-19"
       />
       <Image
         src="/images/sagarmala.jpg"
         alt="Sagarmala"
-        width={100}
-        height={60}
-        className="h-8 w-14 object-contain sm:h-11 sm:w-20"
+        width={110}
+        height={70}
+        className="h-10 w-16 object-contain sm:h-14 sm:w-24"
       />
     </div>
   </div>
 </header>
+
 
 
       {/* Main content */}
@@ -157,7 +160,7 @@ export default function LandingPage() {
             </div>
 
             <p className="mt-4 text-xs leading-5 text-white/60">
-              This can be accessed by only the registered users.
+              This can be accessed only by the registered users.
             </p>
           </section>
         </div>
@@ -165,7 +168,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-3 border-t border-white/15 px-5 py-5 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-        <p>V.O. Chidambaranar Port Authority</p>
+      
         <p className="text-white/55">Designed &amp; Developed by Jershon</p>
       </footer>
     </div>

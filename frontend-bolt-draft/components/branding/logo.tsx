@@ -1,21 +1,23 @@
-﻿import Image from 'next/image';
-import Link from 'next/link';
+﻿
+import Image from 'next/image';
 
 export function Logo() {
   return (
-    <Link
-      href="/"
-      className="inline-flex shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[#17445c] focus-visible:ring-offset-4"
-      aria-label="V.O. Chidambaranar Port Authority home"
-    >
-      <Image
-        src="/images/logo.jpg"
-        alt="V.O. Chidambaranar Port Authority official logo"
-        width={604}
-        height={322}
-        priority
-        className="h-auto w-[115px] object-contain sm:w-[130px] lg:w-[145px]"
-      />
-    </Link>
+    <div className="flex w-full items-center justify-between gap-3">
+      {/* Left group */}
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        
+        <Image
+          src="/images/logo.jpg"
+          alt="V.O. Chidambaranar Port Authority official multilingual logo"
+          width={504}
+          height={222}
+          priority
+          className="h-auto w-[105px] object-contain sm:w-[125px] lg:w-[145px]"
+        />
+      </div>
+
+      
+    </div>
   );
 }
