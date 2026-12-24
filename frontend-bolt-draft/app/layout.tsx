@@ -1,7 +1,9 @@
+
 import './globals.css';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { Toaster } from '@/components/ui/sonner';
+import { DesktopOnly } from '@/components/layout/desktop-only';
 
 const ibmPlexSans = localFont({
   src: [
@@ -13,7 +15,7 @@ const ibmPlexSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'VOC Port Authority | Bill Management System',
+  title: 'VOC Port Authority | Invoice Tracking',
   description: 'A centralised workspace for invoice registration, processing and tracking.',
 };
 
@@ -21,7 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="h-full">
       <body className={`${ibmPlexSans.className} min-h-full antialiased`}>
-        {children}
+        <DesktopOnly>
+          {children}
+        </DesktopOnly>
         <Toaster richColors position="top-right" />
       </body>
     </html>
