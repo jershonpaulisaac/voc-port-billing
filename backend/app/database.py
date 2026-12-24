@@ -21,7 +21,7 @@ db_url = make_url(DATABASE_URL)
 if db_url.drivername in ("postgres", "postgresql"):
     db_url = db_url.set(drivername="postgresql+psycopg")
 
-DATABASE_URL = str(db_url)
+DATABASE_URL = db_url.render_as_string(hide_password=False)
 
 engine = create_engine(
     DATABASE_URL,
