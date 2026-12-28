@@ -1,16 +1,14 @@
-
-from fastapi import HTTPException
+﻿from fastapi import HTTPException
 from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.models.vendor import Vendor
-from app.schemas.vendor import VendorCreate
+from app.schemas.vendor import VendorCreate, VendorUpdate
 from app.core.security import hash_password
 
 
 def create_vendor(db: Session, vendor_data: VendorCreate) -> Vendor:
-
     existing_vendor = db.scalar(
         select(Vendor).where(
             Vendor.company_code == vendor_data.company_code.strip()
@@ -69,12 +67,54 @@ def get_vendors(
     return list(db.scalars(query).all())
 
 
+def update_vendor(
+    db: Session,
+    vendor_id: int,
+    vendor_data: VendorUpdate,
+) -> Vendor:
+    vendor = db.get(Vendor, vendor_id)
+
+    if vendor is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Vendor not found",
+        )
+
+    updates = vendor_data.model_dump(exclude_unset=True)
+
+    for field, value in updates.items():
+        if field == "company_name":
+            value = value.strip()
+
+            if len(value) < 2:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Company name must contain at least 2 non-space characters",
+                )
+
+        elif field in ("contact_person", "phone"):
+            value = value.strip() if value else None
+
+        elif field == "email":
+            value = str(value) if value else None
+
+        setattr(vendor, field, value)
+
+    try:
+        db.commit()
+        db.refresh(vendor)
+        return vendor
+
+    except Exception:
+        db.rollback()
+        raise
+
+
 def update_vendor_status(
     db: Session,
     vendor_id: int,
     is_active: bool,
 ) -> Vendor:
-
     vendor = db.get(Vendor, vendor_id)
 
     if vendor is None:

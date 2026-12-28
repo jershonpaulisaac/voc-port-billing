@@ -1,5 +1,4 @@
-
-from fastapi import APIRouter, Depends, Query
+﻿from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -9,10 +8,12 @@ from app.schemas.vendor import (
     VendorCreate,
     VendorResponse,
     VendorStatusUpdate,
+    VendorUpdate,
 )
 from app.services.vendor_service import (
     create_vendor,
     get_vendors,
+    update_vendor,
     update_vendor_status,
 )
 
@@ -49,6 +50,22 @@ def list_vendors(
         search=search,
         skip=skip,
         limit=limit,
+    )
+
+
+@router.patch("/{vendor_id}", response_model=VendorResponse)
+def edit_vendor(
+    vendor_id: int,
+    vendor_data: VendorUpdate,
+    db: Session = Depends(get_db),
+    current_staff: StaffUser = Depends(
+        require_permission("vendors.manage")
+    ),
+):
+    return update_vendor(
+        db=db,
+        vendor_id=vendor_id,
+        vendor_data=vendor_data,
     )
 
 

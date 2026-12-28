@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/branding/logo';
 import { StaffManagementLink } from '@/components/layout/staff-management-link';
+import { VendorManagementLink } from '@/components/layout/vendor-management-link';
 import { StaffPermissionLink } from '@/components/layout/staff-permission-link';
 import { StaffLogoutButton } from '@/components/layout/staff-logout-button';
 
@@ -49,6 +50,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
               <FilePlus2 className="h-4 w-4" aria-hidden="true" />Register Bill
             </StaffPermissionLink>
             <StaffManagementLink />
+            <VendorManagementLink />
           </nav>
         </aside>
 
@@ -68,6 +70,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
             ))}
             <StaffPermissionLink mobile permission="bills.register" allowedRoles={["ADMIN", "DAK_STAFF"]} href="/staff/bills/register">Register Bill</StaffPermissionLink>
             <StaffManagementLink mobile />
+            <VendorManagementLink mobile />
           </nav>
 
           <div className="p-4 sm:p-6 lg:p-8">
