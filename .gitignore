@@ -58,3 +58,17 @@ desktop.ini
 *.db
 *.bak
 *.dump
+# Frontend dependencies
+frontend/node_modules/
+frontend/.next/
+
+# Environment variables
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Build files
+frontend/*.tsbuildinfo
+
+# Local development files
+frontend/.bolt/
