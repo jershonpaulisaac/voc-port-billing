@@ -51,7 +51,7 @@ def report_summary(
 ):
     validate_dates(from_date, to_date)
 
-    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    scope = None if is_system_wide_bill_viewer(db, current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
     return get_report_summary(db, from_date, to_date, scope)
 
 
@@ -67,7 +67,7 @@ def department_report(
 ):
     validate_dates(from_date, to_date)
 
-    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    scope = None if is_system_wide_bill_viewer(db, current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
     return get_department_report(db, from_date, to_date, scope)
 
 
@@ -83,7 +83,7 @@ def workflow_unit_report(
 ):
     validate_dates(from_date, to_date)
 
-    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    scope = None if is_system_wide_bill_viewer(db, current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
     return get_workflow_unit_report(db, from_date, to_date, scope)
 
 
@@ -96,7 +96,7 @@ def export_bill_report(
 ):
     validate_dates(from_date, to_date)
 
-    scope = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    scope = None if is_system_wide_bill_viewer(db, current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
     bills = get_bill_report(db, from_date, to_date, scope)
 
     output = StringIO()

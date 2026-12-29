@@ -2,7 +2,7 @@
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.core.dependencies import require_permission
+from app.core.dependencies import get_current_staff, require_permission
 from app.models.staff_user import StaffUser
 from app.schemas.vendor import (
     VendorCreate,
@@ -16,6 +16,7 @@ from app.services.vendor_service import (
     update_vendor,
     update_vendor_status,
 )
+from app.services.bill_access_service import require_bill_registration_access, staff_has_permission
 
 
 router = APIRouter(
@@ -41,10 +42,10 @@ def list_vendors(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_staff: StaffUser = Depends(
-        require_permission("vendors.manage")
-    ),
+    current_staff: StaffUser = Depends(get_current_staff),
 ):
+    if not staff_has_permission(current_staff, "vendors.manage"):
+        require_bill_registration_access(db, current_staff)
     return get_vendors(
         db=db,
         search=search,

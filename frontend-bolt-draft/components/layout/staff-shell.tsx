@@ -11,6 +11,7 @@ import { StaffManagementLink } from '@/components/layout/staff-management-link';
 import { VendorManagementLink } from '@/components/layout/vendor-management-link';
 import { StaffPermissionLink } from '@/components/layout/staff-permission-link';
 import { StaffLogoutButton } from '@/components/layout/staff-logout-button';
+import { StaffIdentity } from '@/components/layout/staff-identity';
 
 const navigation = [
   { label: 'Dashboard', href: '/staff/dashboard', icon: LayoutDashboard },
@@ -25,9 +26,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
         <div className="flex min-h-16 items-center justify-between px-4 sm:px-6">
           <Logo />
           <div className="flex items-center gap-2">
-            <span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted-foreground sm:text-sm">
-  Staff Access
-</span>
+            <div className="max-w-[40vw] sm:max-w-sm"><StaffIdentity /></div>
             <StaffLogoutButton />
           </div>
         </div>
@@ -46,7 +45,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
                 {label}
               </Link>
             ))}
-            <StaffPermissionLink permission="bills.register" allowedRoles={["ADMIN", "DAK_STAFF"]} href="/staff/bills/register">
+            <StaffPermissionLink permission="bills.register" allowedRoles={["DAK_STAFF"]} allowedUnitCodes={["UNIT-DAK"]} href="/staff/bills/register">
               <FilePlus2 className="h-4 w-4" aria-hidden="true" />Register Bill
             </StaffPermissionLink>
             <StaffManagementLink />
@@ -68,7 +67,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
                 {label}
               </Link>
             ))}
-            <StaffPermissionLink mobile permission="bills.register" allowedRoles={["ADMIN", "DAK_STAFF"]} href="/staff/bills/register">Register Bill</StaffPermissionLink>
+            <StaffPermissionLink mobile permission="bills.register" allowedRoles={["DAK_STAFF"]} allowedUnitCodes={["UNIT-DAK"]} href="/staff/bills/register">Register Bill</StaffPermissionLink>
             <StaffManagementLink mobile />
             <VendorManagementLink mobile />
           </nav>

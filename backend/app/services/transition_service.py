@@ -38,6 +38,12 @@ def create_transition(
             detail="One or both active workflow units were not found",
         )
 
+    if source_unit.code == "UNIT-DAK" and target_unit.code == "UNIT-CASH":
+        raise HTTPException(
+            status_code=400,
+            detail="DAK cannot forward bills directly to Cash.",
+        )
+
     existing = db.scalar(
         select(PermittedTransition).where(
             PermittedTransition.source_unit_id == transition_data.source_unit_id,
@@ -96,6 +102,15 @@ def update_transition_status(
             status_code=404,
             detail="Workflow transition not found",
         )
+
+    if is_active:
+        source_unit = db.get(WorkflowUnit, transition.source_unit_id)
+        target_unit = db.get(WorkflowUnit, transition.target_unit_id)
+        if source_unit and target_unit and source_unit.code == "UNIT-DAK" and target_unit.code == "UNIT-CASH":
+            raise HTTPException(
+                status_code=400,
+                detail="DAK cannot forward bills directly to Cash.",
+            )
 
     transition.is_active = is_active
 

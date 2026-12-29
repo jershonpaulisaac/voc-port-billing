@@ -10,7 +10,8 @@ class StaffCreate(BaseModel):
     username: str = Field(min_length=3, max_length=100)
     email: EmailStr | None = None
     password: str = Field(min_length=8, max_length=128)
-    role_ids: list[int] = Field(min_length=1)
+    role_ids: list[int] = Field(min_length=1, max_length=1)
+    workflow_unit_id: int | None = Field(default=None, gt=0)
 
 
 class StaffResponse(BaseModel):
@@ -25,7 +26,8 @@ class StaffResponse(BaseModel):
 
 
 class StaffRoleAssignment(BaseModel):
-    role_ids: list[int] = Field(min_length=1)
+    role_ids: list[int] = Field(min_length=1, max_length=1)
+    workflow_unit_id: int | None = Field(default=None, gt=0)
 
 
 class StaffUnitAssignmentCreate(BaseModel):

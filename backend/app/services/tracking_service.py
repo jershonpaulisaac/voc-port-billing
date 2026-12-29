@@ -11,7 +11,10 @@ from app.models import (
 )
 from app.schemas.tracking import TrackingUpdate
 from app.services.notification_service import create_notification
-from app.services.bill_access_service import require_bill_action_access
+from app.services.bill_access_service import (
+    require_bill_action_access,
+    staff_role_codes,
+)
 
 
 def update_bill_tracking(
@@ -72,6 +75,55 @@ def update_bill_tracking(
         # 5. Preserve previous state
         previous_unit_id = bill.current_workflow_unit_id
         previous_status = bill.current_status
+
+        source_unit = db.get(WorkflowUnit, previous_unit_id)
+        if source_unit is not None and source_unit.code == "UNIT-DAK" and new_unit.code == "UNIT-CASH":
+            raise HTTPException(
+                status_code=400,
+                detail="DAK cannot forward bills directly to Cash.",
+            )
+
+        role_codes = staff_role_codes(staff)
+        if bill.current_status == "PAID":
+            raise HTTPException(status_code=409, detail="Paid bills are read-only.")
+        if tracking_data.new_status == "PAID":
+            raise HTTPException(
+                status_code=400,
+                detail="Use the Cash payment completion action to mark a bill paid.",
+            )
+        if "ADMIN" not in role_codes:
+            source_code = source_unit.code if source_unit is not None else ""
+            if "DAK_STAFF" in role_codes:
+                if source_code != "UNIT-DAK" or not new_unit.code.startswith("UNIT-DEP-"):
+                    raise HTTPException(
+                        status_code=403,
+                        detail="DAK Staff can forward bills only from DAK to a department.",
+                    )
+            if "CASH_STAFF" in role_codes or source_code == "UNIT-CASH":
+                raise HTTPException(
+                    status_code=403,
+                    detail="Cash staff can only complete payment for bills assigned to Cash.",
+                )
+            if "DEPARTMENT_STAFF" in role_codes:
+                if source_code == "UNIT-DAK":
+                    allowed = new_unit.code.startswith("UNIT-DEP-")
+                elif source_code == "UNIT-DEP-05":
+                    allowed = (
+                        new_unit.code == "UNIT-CASH"
+                        or (
+                            new_unit.code.startswith("UNIT-DEP-")
+                            and new_unit.code != "UNIT-DEP-05"
+                        )
+                    )
+                elif source_code.startswith("UNIT-DEP-"):
+                    allowed = new_unit.code == "UNIT-DEP-05"
+                else:
+                    allowed = False
+                if not allowed:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="This role cannot forward a bill to that workflow unit.",
+                    )
 
         # 6. Find the configured permitted transition
         transition = db.scalar(
@@ -151,6 +203,70 @@ def update_bill_tracking(
 
         return event
 
+    except Exception:
+        db.rollback()
+        raise
+
+
+def mark_bill_paid(db: Session, bill_id: int, staff_id: int) -> TrackingEvent:
+    try:
+        bill = db.scalar(
+            select(Bill).where(Bill.id == bill_id).with_for_update()
+        )
+        if bill is None:
+            raise HTTPException(status_code=404, detail="Bill not found.")
+
+        from app.models import StaffUser
+
+        staff = db.scalar(select(StaffUser).where(
+            StaffUser.id == staff_id,
+            StaffUser.is_active.is_(True),
+        ))
+        if staff is None:
+            raise HTTPException(status_code=404, detail="Active staff account not found.")
+
+        require_bill_action_access(db, bill, staff)
+        role_codes = staff_role_codes(staff)
+        cash = db.scalar(select(WorkflowUnit).where(WorkflowUnit.code == "UNIT-CASH"))
+        if cash is None or bill.current_workflow_unit_id != cash.id:
+            raise HTTPException(status_code=409, detail="Only bills currently assigned to Cash can be marked paid.")
+        if "ADMIN" not in role_codes and "CASH_STAFF" not in role_codes:
+            raise HTTPException(status_code=403, detail="Cash Staff permission is required to complete payment.")
+        if bill.current_status == "PAID":
+            raise HTTPException(status_code=409, detail="This bill is already paid.")
+
+        transition = db.scalar(select(PermittedTransition).where(
+            PermittedTransition.source_unit_id == cash.id,
+            PermittedTransition.target_unit_id == cash.id,
+            PermittedTransition.source_status == bill.current_status,
+            PermittedTransition.target_status == "PAID",
+            PermittedTransition.is_active.is_(True),
+        ))
+        if transition is None:
+            raise HTTPException(status_code=400, detail="Cash payment completion is not configured.")
+
+        event = TrackingEvent(
+            bill_id=bill.id,
+            previous_workflow_unit_id=cash.id,
+            new_workflow_unit_id=cash.id,
+            previous_status=bill.current_status,
+            new_status="PAID",
+            event_type="PAYMENT_COMPLETED",
+            actor_id=staff.id,
+            vendor_visible_remark="Payment completed.",
+        )
+        bill.current_status = "PAID"
+        db.add(event)
+        create_notification(
+            db=db,
+            title="Bill Payment Completed",
+            message=f"Payment for bill {bill.tracking_reference} has been completed.",
+            recipient_type="VENDOR",
+            vendor_id=bill.vendor_id,
+        )
+        db.commit()
+        db.refresh(event)
+        return event
     except Exception:
         db.rollback()
         raise

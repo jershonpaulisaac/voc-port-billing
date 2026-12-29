@@ -3,9 +3,20 @@
   employee_code: string;
   full_name: string;
   username: string;
-  roles: string[];
+  roles: StaffRoleCode[];
   permissions: string[];
+  assigned_units: {
+    code: string;
+    name: string;
+  }[];
 };
+
+export type StaffRoleCode =
+  | 'ADMIN'
+  | 'DAK_STAFF'
+  | 'DEPARTMENT_STAFF'
+  | 'MANAGEMENT_VIEWER'
+  | 'CASH_STAFF';
 
 export type VendorProfile = {
   id: number;

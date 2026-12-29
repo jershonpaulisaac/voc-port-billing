@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { StaffShell } from '@/components/layout/staff-shell';
 import { StatCard, PageHeader, EmptyState } from '@/components/layout/page-header';
 import { StatusBadge } from '@/components/bills/status-badge';
-import { dashboardService } from '@/lib/api/services';
+import { billService, dashboardService } from '@/lib/api/services';
 import { formatMoney, formatDateTime } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,24 +16,23 @@ type Stats = Awaited<ReturnType<typeof dashboardService.stats>>;
 
 export default function StaffDashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [activeBills, setActiveBills] = useState<Awaited<ReturnType<typeof billService.listAll>> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    dashboardService.stats()
-      .then(setStats)
+    Promise.all([dashboardService.stats(), billService.listAll()])
+      .then(([loadedStats, loadedBills]) => { setStats(loadedStats); setActiveBills(loadedBills); })
       .catch(() => setError('Could not load dashboard data. The backend may be unavailable.'));
   }, []);
-
-  const recentBills = stats?.bills.slice(0, 5) ?? [];
 
   return (
     <StaffShell>
       <div className="space-y-6">
         <PageHeader
           title="Dashboard"
-          description="Overview of bill movement across the port."
+          description="Current bill activity visible to your staff account."
         >
-          <StaffPermissionLink permission="bills.register" allowedRoles={["ADMIN", "DAK_STAFF"]} href="/staff/bills/register">
+          <StaffPermissionLink permission="bills.register" allowedRoles={["DAK_STAFF"]} allowedUnitCodes={["UNIT-DAK"]} href="/staff/bills/register">
             <FilePlus2 className="mr-2 h-4 w-4" /> Register Bill
           </StaffPermissionLink>
         </PageHeader>
@@ -69,16 +68,16 @@ export default function StaffDashboardPage() {
 
             <section className="rounded-lg border border-border bg-white shadow-sm">
               <header className="flex items-center justify-between border-b border-border px-4 py-3">
-                <h2 className="text-sm font-semibold text-foreground">Recent bills returned by the dashboard API</h2>
+                <h2 className="text-sm font-semibold text-foreground">Active bills</h2>
                 <Button asChild variant="ghost" size="sm"><Link href="/staff/bills">View bills <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link></Button>
               </header>
-              {recentBills.length ? <div className="overflow-x-auto"><table className="w-full text-sm"><tbody className="divide-y divide-border">{recentBills.map((bill) => (
+              {activeBills?.length ? <div className="overflow-x-auto"><table className="w-full text-sm"><tbody className="divide-y divide-border">{activeBills.map((bill) => (
                 <tr key={bill.id} className="hover:bg-muted/50">
                   <td className="px-4 py-2.5"><Link href={`/staff/bills/${bill.id}`} className="font-mono text-xs font-medium text-brand hover:underline">{bill.trackingRef}</Link><p className="mt-0.5 text-xs text-muted-foreground">Invoice {bill.vendorInvoiceNo}</p></td>
                   <td className="px-4 py-2.5 text-right tabular-nums">{formatMoney(bill.amount, bill.currency)}</td>
                   <td className="px-4 py-2.5 text-right"><StatusBadge status={bill.status} /><p className="mt-1 text-xs text-muted-foreground">Registered {formatDateTime(bill.registeredOn)}</p></td>
                 </tr>
-              ))}</tbody></table></div> : <div className="p-4"><EmptyState title="No recent bills" description="The dashboard API returned no recent bill records." /></div>}
+              ))}</tbody></table></div> : activeBills ? <div className="p-4"><EmptyState title="No active bills" description="There are no bills currently assigned to the workflow units visible to your account." /></div> : <div className="p-4"><Skeleton className="h-24" /> </div>}
             </section>
 
           </>

@@ -629,7 +629,7 @@ function VendorManagement() {
           <DialogHeader>
             <DialogTitle>Edit Vendor</DialogTitle>
             <DialogDescription>
-              Update the vendor's company and contact information. Company code
+              Update the vendor&apos;s company and contact information. Company code
               and login credentials cannot be changed here.
             </DialogDescription>
           </DialogHeader>

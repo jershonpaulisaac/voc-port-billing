@@ -64,24 +64,63 @@ export function AccountGuard({ accountType, children }: { accountType: AccountTy
   return <>{children}</>;
 }
 
-export function PermissionGuard({ permission, allowedRoles, children }: { permission: string; allowedRoles?: string[]; children: ReactNode }) {
+export function PermissionGuard({
+  permission,
+  allowedRoles,
+  allowedUnitCodes,
+  children,
+}: {
+  permission: string;
+  allowedRoles?: string[];
+  allowedUnitCodes?: string[];
+  children: ReactNode;
+}) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
     const session = getSession();
+
     if (!session || session.accountType !== 'staff') {
       setAllowed(false);
       return;
     }
+
     const profile = session.profile as StaffProfile;
-    setAllowed(profile.permissions.includes(permission) && (!allowedRoles || profile.roles.some((role) => allowedRoles.includes(role))));
-  }, [allowedRoles, permission]);
+
+    const hasPermission = profile.permissions.includes(permission);
+    const isAdmin = profile.roles.includes('ADMIN');
+
+    const hasAllowedRole =
+      !allowedRoles ||
+      profile.roles.some((role) => allowedRoles.includes(role));
+
+    const hasAllowedUnit =
+      !allowedUnitCodes ||
+      profile.assigned_units?.some((unit) =>
+        allowedUnitCodes.includes(unit.code)
+      );
+
+    setAllowed(
+      hasPermission &&
+      (isAdmin || (hasAllowedRole && hasAllowedUnit))
+    );
+  }, [allowedRoles, allowedUnitCodes, permission]);
 
   if (allowed === null) {
-    return <main className="flex min-h-[40vh] items-center justify-center text-sm text-slate-600" aria-live="polite">Checking permissions…</main>;
+    return (
+      <main className="flex min-h-[40vh] items-center justify-center text-sm text-slate-600" aria-live="polite">
+        Checking permissions...
+      </main>
+    );
   }
+
   if (!allowed) {
-    return <main className="mx-auto max-w-2xl rounded-md border border-amber-200 bg-amber-50 px-4 py-5 text-sm text-amber-900" role="alert">Your account does not have permission to access this page.</main>;
+    return (
+      <main className="mx-auto max-w-2xl rounded-md border border-amber-200 bg-amber-50 px-4 py-5 text-sm text-amber-900" role="alert">
+        Your account does not have permission to access this page.
+      </main>
+    );
   }
+
   return <>{children}</>;
 }

@@ -38,7 +38,11 @@ const initial: FormState = {
 };
 
 export default function RegisterBillPage() {
-  return <PermissionGuard permission="bills.register" allowedRoles={["ADMIN", "DAK_STAFF"]}><RegisterBillForm /></PermissionGuard>;
+  return <PermissionGuard
+  permission="bills.register"
+  allowedRoles={["DAK_STAFF"]}
+  allowedUnitCodes={["UNIT-DAK"]}
+><RegisterBillForm /></PermissionGuard>;
 }
 
 function RegisterBillForm() {

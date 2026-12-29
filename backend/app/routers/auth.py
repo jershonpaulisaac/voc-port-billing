@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.models import StaffUnitAssignment
 
 from app.database import get_db
 from app.models import StaffUser, Vendor
@@ -99,8 +100,15 @@ def vendor_login(
     )
 @router.get("/staff/me")
 def staff_profile(
-    staff: StaffUser = Depends(get_current_staff)
+    staff: StaffUser = Depends(get_current_staff),
+    db: Session = Depends(get_db),
 ):
+    assignments = db.scalars(
+        select(StaffUnitAssignment).where(
+            StaffUnitAssignment.staff_id == staff.id
+        )
+    ).all()
+
     return {
         "id": staff.id,
         "employee_code": staff.employee_code,
@@ -111,7 +119,14 @@ def staff_profile(
             permission.code
             for role in staff.roles
             for permission in role.permissions
-        })
+        }),
+        "assigned_units": [
+            {
+                "code": assignment.workflow_unit.code,
+                "name": assignment.workflow_unit.name,
+            }
+            for assignment in assignments
+        ],
     }
 
 

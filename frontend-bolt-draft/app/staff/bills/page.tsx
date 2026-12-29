@@ -22,6 +22,7 @@ export default function AllBillsPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [units, setUnits] = useState<WorkflowUnit[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<'active' | 'historical'>('active');
 
   const [search, setSearch] = useState('');
   const [dept, setDept] = useState<string>('all');
@@ -31,14 +32,16 @@ export default function AllBillsPage() {
   const [sortDesc, setSortDesc] = useState(true);
 
   useEffect(() => {
-    Promise.all([billService.list(), masterDataService.departments(), workflowService.units()])
+    setBills(null);
+    setError(null);
+    Promise.all([view === 'active' ? billService.listAll() : billService.allHistorical(), masterDataService.departments(), workflowService.units()])
       .then(([b, d, u]) => {
         setBills(b);
         setDepartments(d);
         setUnits(u);
       })
       .catch(() => setError('Could not load bills. The backend may be unavailable.'));
-  }, []);
+  }, [view]);
 
   const filtered = useMemo(() => {
     if (!bills) return [];
@@ -67,9 +70,14 @@ export default function AllBillsPage() {
   return (
     <StaffShell>
       <div className="space-y-5">
-        <PageHeader title="Bills" description="Bills currently available to your account and workflow-unit assignments.">
-          <StaffPermissionLink permission="bills.register" allowedRoles={["ADMIN", "DAK_STAFF"]} href="/staff/bills/register">Register Bill</StaffPermissionLink>
+        <PageHeader title={view === 'active' ? 'Active Bills' : 'Historical Bills'} description={view === 'active' ? 'Bills currently assigned to units visible to your staff account.' : 'Read-only records retained after earlier workflow handling or cancellation.'}>
+          <StaffPermissionLink permission="bills.register" allowedRoles={["DAK_STAFF"]} allowedUnitCodes={["UNIT-DAK"]} href="/staff/bills/register">Register Bill</StaffPermissionLink>
         </PageHeader>
+
+        <div className="flex gap-2" role="group" aria-label="Bill view">
+          <Button variant={view === 'active' ? 'default' : 'outline'} size="sm" onClick={() => { setView('active'); setPage(1); }}>Active Bills</Button>
+          <Button variant={view === 'historical' ? 'default' : 'outline'} size="sm" onClick={() => { setView('historical'); setPage(1); }}>Historical Bills</Button>
+        </div>
 
         <div className="grid gap-3 rounded-lg border border-border bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
           <div className="relative sm:col-span-2">
@@ -88,10 +96,9 @@ export default function AllBillsPage() {
               {departments.map((d) => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select value={unit} onValueChange={(v) => { setUnit(v); setPage(1); }}>
-            <SelectTrigger><SelectValue placeholder="Workflow unit" /></SelectTrigger>
+          <Select value={unit === 'all' ? undefined : unit} onValueChange={(v) => { setUnit(v); setPage(1); }}>
+            <SelectTrigger><SelectValue placeholder="Filter by workflow unit" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All workflow units</SelectItem>
               {units.map((u) => <SelectItem key={u.id} value={String(u.id)}>{u.name}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -104,7 +111,7 @@ export default function AllBillsPage() {
           </Select>
         </div>
 
-        <p className="text-xs text-muted-foreground">The current backend bill-list API returns a maximum of 100 records per request. Additional records may not appear until pagination is implemented.</p>
+        {view === 'historical' ? <p className="text-xs text-muted-foreground">Historical bills are read-only. Tracking history and attachments remain available.</p> : null}
 
         {error ? (
           <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>

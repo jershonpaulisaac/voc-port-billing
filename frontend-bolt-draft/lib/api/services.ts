@@ -13,13 +13,13 @@ type AttachmentDto = { id: number; bill_id: number; original_filename: string; c
 type DashboardDto = { statistics: { total_bills: number; at_dak: number; at_departments: number; at_finance: number; at_cash: number; paid_bills: number; on_hold: number }; recent_bills: Array<{ id: number; tracking_reference: string; vendor_invoice_number: string; current_status: string; amount: number | string; currency: string; registered_at: string }> };
 type TrackingUpdateResponse = { message: string; bill_id: number; tracking_event_id: number; new_workflow_unit_id: number; new_status: string; event_type: string; event_at: string };
 type TransitionDto = { id: number; source_unit_id: number; target_unit_id: number; source_status: string; target_status: string; is_active: boolean; requires_remark: boolean };
-type VendorTrackingDto = { id: number; bill_id: number; previous_status: string | null; new_status: string; event_type: string; vendor_visible_remark: string | null; event_at: string };
-export type VendorTrackingEvent = { id: number; billId: number; previousStatus: string | null; status: string; eventType: string; vendorVisibleRemark: string | null; eventAt: string };
+type VendorTrackingDto = { id: number; bill_id: number; previous_status: string | null; new_status: string; event_type: string; previous_workflow_unit_name: string | null; new_workflow_unit_name: string | null; vendor_visible_remark: string | null; event_at: string };
+export type VendorTrackingEvent = { id: number; billId: number; previousStatus: string | null; status: string; eventType: string; previousWorkflowUnitName: string | null; workflowUnitName: string | null; vendorVisibleRemark: string | null; eventAt: string };
 export type StaffRole = { id: number; code: string; name: string; description: string | null };
 export type StaffRoleSummary = { id: number; code: string; name: string };
 export type StaffUnitAssignment = { id: number; workflowUnitId: number; unitName: string; assignedAt: string };
 export type StaffDirectoryEntry = { id: number; employeeCode: string; fullName: string; username: string; email: string | null; isActive: boolean; roles: StaffRoleSummary[]; assignedUnits: StaffUnitAssignment[] };
-export type StaffAccountInput = { employeeCode: string; fullName: string; username: string; email: string | null; password: string; roleIds: number[] };
+export type StaffAccountInput = { employeeCode: string; fullName: string; username: string; email: string | null; password: string; roleIds: number[]; workflowUnitId?: number };
 
 const authToken = (): string | undefined => getAccessToken() ?? undefined;
 
@@ -147,8 +147,36 @@ export const authService = {
 };
 
 export const billService = {
-  async list(): Promise<Bill[]> {
-    return (await apiRequest<BillDto[]>('/api/bills/?skip=0&limit=100', { token: authToken() })).map(mapBill);
+  async list(skip = 0, limit = 100): Promise<Bill[]> {
+    return (await apiRequest<BillDto[]>(`/api/bills/?skip=${skip}&limit=${limit}`, { token: authToken() })).map(mapBill);
+  },
+
+  async listAll(): Promise<Bill[]> {
+    const bills: Bill[] = [];
+    let skip = 0;
+    const limit = 100;
+    while (true) {
+      const page = await this.list(skip, limit);
+      bills.push(...page);
+      if (page.length < limit) return bills;
+      skip += page.length;
+    }
+  },
+
+  async historical(skip = 0, limit = 100): Promise<Bill[]> {
+    return (await apiRequest<BillDto[]>(`/api/bills/historical?skip=${skip}&limit=${limit}`, { token: authToken() })).map(mapBill);
+  },
+
+  async allHistorical(): Promise<Bill[]> {
+    const bills: Bill[] = [];
+    let skip = 0;
+    const limit = 100;
+    while (true) {
+      const page = await this.historical(skip, limit);
+      bills.push(...page);
+      if (page.length < limit) return bills;
+      skip += page.length;
+    }
   },
 
   async get(id: number | string): Promise<Bill> {
@@ -200,6 +228,21 @@ export const billService = {
         vendor_visible_remark: input.vendorVisibleRemark ?? null,
         internal_remark: input.internalRemark ?? null
       })
+    });
+  },
+
+  async cancel(id: number | string, reason: string): Promise<Bill> {
+    return mapBill(await apiRequest<BillDto>(`/api/bills/${idNumber(id)}/cancel`, {
+      method: 'POST',
+      token: authToken(),
+      body: JSON.stringify({ reason }),
+    }));
+  },
+
+  async markPaid(id: number | string): Promise<void> {
+    await apiRequest(`/api/bills/${idNumber(id)}/mark-paid`, {
+      method: 'POST',
+      token: authToken(),
     });
   },
 
@@ -348,6 +391,8 @@ export const vendorService = {
       previousStatus: event.previous_status,
       status: event.new_status,
       eventType: event.event_type,
+      previousWorkflowUnitName: event.previous_workflow_unit_name,
+      workflowUnitName: event.new_workflow_unit_name,
       vendorVisibleRemark: event.vendor_visible_remark,
       eventAt: event.event_at
     }));
@@ -490,18 +535,19 @@ export const staffService = {
         username: input.username,
         email: input.email,
         password: input.password,
-        role_ids: input.roleIds
+        role_ids: input.roleIds,
+        workflow_unit_id: input.workflowUnitId
       })
     });
 
     return mapStaff(record);
   },
 
-  async updateRoles(staffId: number, roleIds: number[]): Promise<Omit<StaffDirectoryEntry, 'roles' | 'assignedUnits'>> {
+  async updateRoles(staffId: number, roleIds: number[], workflowUnitId?: number): Promise<Omit<StaffDirectoryEntry, 'roles' | 'assignedUnits'>> {
     const record = await apiRequest<StaffDto>(`/api/staff/${idNumber(staffId)}/roles`, {
       method: 'PATCH',
       token: authToken(),
-      body: JSON.stringify({ role_ids: roleIds })
+      body: JSON.stringify({ role_ids: roleIds, workflow_unit_id: workflowUnitId })
     });
 
     return mapStaff(record);

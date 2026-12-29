@@ -7,8 +7,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Bill, Department, Vendor, WorkflowUnit, TrackingEvent
-from app.schemas.bill import BillCreate
+from app.models import Bill, Department, Vendor, WorkflowUnit, TrackingEvent, StaffUser
+from app.schemas.bill import BillCancelRequest, BillCreate
+from app.services.bill_access_service import require_bill_action_access, staff_role_codes
 
 
 def register_bill(
@@ -183,3 +184,78 @@ def get_bill_by_id(
         query = query.where(Bill.vendor_id == vendor_id)
 
     return db.scalar(query)
+
+
+def cancel_dak_bill(
+    db: Session,
+    bill_id: int,
+    cancellation: BillCancelRequest,
+    staff: StaffUser,
+) -> Bill:
+    reason = cancellation.reason.strip()
+    if not reason:
+        raise HTTPException(status_code=422, detail="A cancellation reason is required.")
+    try:
+        bill = db.scalar(
+            select(Bill).where(Bill.id == bill_id).with_for_update()
+        )
+        if bill is None:
+            raise HTTPException(status_code=404, detail="Bill not found.")
+
+        role_codes = staff_role_codes(staff)
+        if not role_codes.intersection({"ADMIN", "DAK_STAFF"}):
+            raise HTTPException(
+                status_code=403,
+                detail="Only Admin or DAK Staff may cancel a bill.",
+            )
+        require_bill_action_access(db, bill, staff)
+
+        dak_unit_id = db.scalar(
+            select(WorkflowUnit.id).where(WorkflowUnit.code == "UNIT-DAK")
+        )
+        if dak_unit_id is None or bill.current_workflow_unit_id != dak_unit_id:
+            raise HTTPException(
+                status_code=409,
+                detail="A bill can only be cancelled before it leaves DAK.",
+            )
+        if bill.current_status == "PAID":
+            raise HTTPException(
+                status_code=409,
+                detail="A paid bill cannot be cancelled.",
+            )
+
+        moved_beyond_dak = db.scalar(
+            select(TrackingEvent.id).where(
+                TrackingEvent.bill_id == bill.id,
+                (TrackingEvent.new_workflow_unit_id != dak_unit_id)
+                | (
+                    TrackingEvent.previous_workflow_unit_id.is_not(None)
+                    & (TrackingEvent.previous_workflow_unit_id != dak_unit_id)
+                ),
+            ).limit(1)
+        )
+        if moved_beyond_dak is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="A bill with workflow history beyond DAK cannot be cancelled.",
+            )
+
+        previous_status = bill.current_status
+        bill.current_status = "CANCELLED"
+        db.add(TrackingEvent(
+            bill_id=bill.id,
+            previous_workflow_unit_id=dak_unit_id,
+            new_workflow_unit_id=dak_unit_id,
+            previous_status=previous_status,
+            new_status="CANCELLED",
+            event_type="CANCELLED",
+            actor_id=staff.id,
+            vendor_visible_remark="This bill registration was cancelled by the Port Authority.",
+            internal_remark=reason,
+        ))
+        db.commit()
+        db.refresh(bill)
+        return bill
+    except Exception:
+        db.rollback()
+        raise

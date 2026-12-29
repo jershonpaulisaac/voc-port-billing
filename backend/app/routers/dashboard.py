@@ -30,7 +30,7 @@ def get_staff_dashboard(
     current_staff: StaffUser = Depends(get_current_staff),
 ):
     require_bill_view_permission(current_staff)
-    unit_ids = None if is_system_wide_bill_viewer(current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
+    unit_ids = None if is_system_wide_bill_viewer(db, current_staff) else assigned_workflow_unit_ids(db, current_staff.id, staff_role_codes(current_staff))
     return {
         "statistics": get_dashboard_statistics(db, unit_ids),
         "recent_bills": get_recent_bills(db, workflow_unit_ids=unit_ids),

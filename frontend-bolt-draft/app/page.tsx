@@ -60,7 +60,7 @@ export default function LandingPage() {
         Invoice Tracking
       </p>
       <p className="mt-1 text-[8px] font-medium tracking-wide text-slate-500 sm:text-[10px]">
-        by V.O.C Port Authority
+        for V.O.C Port Authority
       </p>
     </div>
 

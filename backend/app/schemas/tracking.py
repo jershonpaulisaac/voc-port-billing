@@ -34,6 +34,8 @@ class VendorTrackingHistoryResponse(BaseModel):
     previous_status: str | None
     new_status: str
     event_type: str
+    previous_workflow_unit_name: str | None = None
+    new_workflow_unit_name: str | None = None
     vendor_visible_remark: str | None
     event_at: datetime
 

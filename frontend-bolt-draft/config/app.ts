@@ -9,7 +9,9 @@ export const DEMO_MODE =
 
 export const STATUS_LABELS: Record<string, string> = {
   REGISTERED: 'Registered',
+  FORWARDED: 'Forwarded',
   IN_PROGRESS: 'In progress',
   ON_HOLD: 'On hold',
   PAID: 'Paid',
+  CANCELLED: 'Cancelled',
 };

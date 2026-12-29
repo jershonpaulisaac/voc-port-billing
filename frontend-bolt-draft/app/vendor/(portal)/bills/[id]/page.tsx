@@ -61,6 +61,10 @@ export default function VendorBillDetailPage() {
     if (!bill) return null;
     return departments.find((department) => department.id === bill.departmentId)?.name ?? null;
   }, [bill, departments]);
+  const latestEvent = events[events.length - 1];
+  const paymentEvent = [...events].reverse().find(
+    (event) => event.status === 'PAID' && event.eventType === 'PAYMENT_COMPLETED'
+  );
 
   async function download(attachment: Attachment) {
     setAttachmentError(null);
@@ -97,12 +101,16 @@ export default function VendorBillDetailPage() {
               <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Tracking reference</p><h2 className="mt-1 font-mono text-lg font-semibold text-[#16455a]">{bill.trackingRef}</h2></div>
               <StatusBadge status={bill.status} className="text-sm" />
             </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Current location: <span className="font-medium text-foreground">{latestEvent?.workflowUnitName ?? 'Not available'}</span>
+            </p>
             <dl className="mt-5 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               <div><dt className="text-xs text-muted-foreground">Vendor invoice number</dt><dd className="mt-1 text-sm font-medium">{bill.vendorInvoiceNo}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Bill date</dt><dd className="mt-1 text-sm font-medium">{formatDate(bill.billDate)}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Amount</dt><dd className="mt-1 text-sm font-medium tabular-nums">{formatMoney(bill.amount, bill.currency)}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Department</dt><dd className="mt-1 text-sm font-medium">{departmentName ?? `Department ID ${bill.departmentId}`}</dd></div>
               <div><dt className="text-xs text-muted-foreground">Registered</dt><dd className="mt-1 text-sm font-medium">{formatDateTime(bill.registeredOn)}</dd></div>
+              {paymentEvent ? <div><dt className="text-xs text-muted-foreground">Payment completed</dt><dd className="mt-1 text-sm font-medium">{formatDateTime(paymentEvent.eventAt)}</dd></div> : null}
               <div className="sm:col-span-2 lg:col-span-3"><dt className="text-xs text-muted-foreground">Description</dt><dd className="mt-1 whitespace-pre-wrap text-sm">{bill.description?.trim() || 'No description provided.'}</dd></div>
             </dl>
           </section>
@@ -111,7 +119,7 @@ export default function VendorBillDetailPage() {
             <header className="border-b border-border px-4 py-3"><h2 className="text-sm font-semibold text-foreground">Tracking history</h2><p className="mt-0.5 text-xs text-muted-foreground">Only remarks marked visible to vendors are shown.</p></header>
             <div className="p-4">
               {historyError ? <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{historyError}</div> : historyLoading ? <p className="text-sm text-muted-foreground" aria-live="polite">Loading tracking history…</p> : events.length === 0 ? <EmptyState title="No tracking events" description="No vendor-visible tracking events were returned for this bill." /> : (
-                <ol className="space-y-0">{events.map((event, index) => <li key={event.id} className="relative flex gap-4 pb-6 last:pb-0"><div className="flex w-4 shrink-0 flex-col items-center"><span className={`mt-1 h-3 w-3 rounded-full ring-4 ring-white ${index === events.length - 1 ? 'bg-[#2b6777]' : 'bg-slate-300'}`} />{index < events.length - 1 ? <span className="mt-1 w-px flex-1 bg-slate-200" /> : null}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-medium">{event.status.replace(/[_-]/g, ' ')}</p><span className="text-xs text-muted-foreground">{formatDateTime(event.eventAt)}</span></div><p className="mt-1 text-xs text-muted-foreground">{event.eventType.replace(/[_-]/g, ' ')}</p>{event.vendorVisibleRemark ? <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{event.vendorVisibleRemark}</p> : null}</div></li>)}</ol>
+                <ol className="space-y-0">{events.map((event, index) => <li key={event.id} className="relative flex gap-4 pb-6 last:pb-0"><div className="flex w-4 shrink-0 flex-col items-center"><span className={`mt-1 h-3 w-3 rounded-full ring-4 ring-white ${index === events.length - 1 ? 'bg-[#2b6777]' : 'bg-slate-300'}`} />{index < events.length - 1 ? <span className="mt-1 w-px flex-1 bg-slate-200" /> : null}</div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-medium">{event.status.replace(/[_-]/g, ' ')}</p><span className="text-xs text-muted-foreground">{formatDateTime(event.eventAt)}</span></div><p className="mt-1 text-xs text-muted-foreground">{event.previousWorkflowUnitName ? `${event.previousWorkflowUnitName} to ` : ''}{event.workflowUnitName ?? 'Workflow unit unavailable'} · {event.eventType.replace(/[_-]/g, ' ')}</p>{event.vendorVisibleRemark ? <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{event.vendorVisibleRemark}</p> : null}</div></li>)}</ol>
               )}
             </div>
           </section>

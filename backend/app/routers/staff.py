@@ -49,7 +49,17 @@ def list_roles(
     db: Session = Depends(get_db),
     current_staff=Depends(require_permission("users.manage")),
 ):
-    return db.scalars(select(Role).order_by(Role.code.asc())).all()
+    return db.scalars(
+    select(Role)
+    .where(Role.code.in_([
+        "ADMIN",
+        "DAK_STAFF",
+        "DEPARTMENT_STAFF",
+        "MANAGEMENT_VIEWER",
+        "CASH_STAFF",
+    ]))
+    .order_by(Role.code.asc())
+).all()
 
 
 @router.get("/", response_model=list[StaffDirectoryResponse])
@@ -106,7 +116,12 @@ def update_staff_roles(
     db: Session = Depends(get_db),
     current_staff=Depends(require_permission("users.manage")),
 ):
-    return assign_staff_roles(db, staff_id, role_data.role_ids)
+    return assign_staff_roles(
+        db,
+        staff_id,
+        role_data.role_ids,
+        role_data.workflow_unit_id,
+    )
 
 
 @router.post("/{staff_id}/units", status_code=status.HTTP_201_CREATED)

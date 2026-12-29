@@ -6,7 +6,6 @@ import { useParams } from 'next/navigation';
 import { StaffShell } from '@/components/layout/staff-shell';
 import { PageHeader, EmptyState } from '@/components/layout/page-header';
 import { StatusBadge } from '@/components/bills/status-badge';
-import { StageTracker } from '@/components/tracking/stage-tracker';
 import { TrackingTimeline } from '@/components/tracking/tracking-timeline';
 import { FileUpload } from '@/components/bills/file-upload';
 import { billService, masterDataService, workflowService } from '@/lib/api/services';
@@ -16,6 +15,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Attachment, Bill, Department, TrackingEvent, WorkflowUnit } from '@/types';
 import { ArrowLeft, FileText, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { getSession, type StaffProfile } from '@/lib/auth/session';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 export default function BillDetailPage() {
   const params = useParams<{ id: string }>();
@@ -34,6 +46,14 @@ export default function BillDetailPage() {
   const [trackingSaving, setTrackingSaving] = useState(false);
   const [trackingError, setTrackingError] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancelSaving, setCancelSaving] = useState(false);
+  const [paidOpen, setPaidOpen] = useState(false);
+  const [paidSaving, setPaidSaving] = useState(false);
+  const [paidError, setPaidError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -61,6 +81,10 @@ export default function BillDetailPage() {
   }, [billId]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const session = getSession();
+    if (session?.accountType === 'staff') setStaffProfile(session.profile as StaffProfile);
+  }, []);
 
   if (notFound) {
     return (
@@ -86,7 +110,33 @@ export default function BillDetailPage() {
   }
 
   const department = departments.find((d) => d.id === bill.departmentId);
-  const visitedUnits = Array.from(new Set(events?.map((e) => e.toUnit) ?? []));
+  const dakUnit = units.find((unit) => unit.key === 'UNIT-DAK');
+  const cashUnit = units.find((unit) => unit.key === 'UNIT-CASH');
+  const hasLeftDak = events?.some((event) =>
+    event.toUnit !== dakUnit?.id || (event.fromUnit !== null && event.fromUnit !== dakUnit?.id)
+  ) ?? false;
+  const isAdmin = staffProfile?.roles.includes('ADMIN') ?? false;
+  const isDakStaff = staffProfile?.roles.includes('DAK_STAFF')
+    && staffProfile.permissions.includes('bills.update_tracking')
+    && staffProfile.assigned_units.some((unit) => unit.code === 'UNIT-DAK');
+  const canCancel = Boolean(
+    staffProfile
+    && staffProfile.permissions.includes('bills.update_tracking')
+    && dakUnit?.id === bill.currentUnit
+    && bill.status !== 'CANCELLED'
+    && !hasLeftDak
+    && (isAdmin || isDakStaff)
+  );
+  const canMarkPaid = Boolean(
+    staffProfile
+    && staffProfile.permissions.includes('bills.update_tracking')
+    && cashUnit?.id === bill.currentUnit
+    && bill.status !== 'PAID'
+    && (isAdmin || (
+      staffProfile.roles.includes('CASH_STAFF')
+      && staffProfile.assigned_units.some((unit) => unit.code === 'UNIT-CASH')
+    ))
+  );
 
   return (
     <StaffShell>
@@ -100,6 +150,84 @@ export default function BillDetailPage() {
           description={bill.description ?? undefined}
         >
           <StatusBadge status={bill.status} className="text-sm" />
+          {canCancel ? (
+            <AlertDialog open={cancelOpen} onOpenChange={setCancelOpen}>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm">Cancel bill</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancel this DAK bill?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    The bill and its tracking history will be retained. Cancellation is rejected if the bill has left DAK.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <Textarea
+                  value={cancelReason}
+                  onChange={(event) => setCancelReason(event.target.value)}
+                  maxLength={1000}
+                  placeholder="Enter an internal cancellation reason"
+                  aria-label="Cancellation reason"
+                />
+                {cancelError ? <p role="alert" className="text-sm text-rose-700">{cancelError}</p> : null}
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={cancelSaving}>Keep bill</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={cancelSaving || !cancelReason.trim()}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setCancelSaving(true);
+                      setCancelError(null);
+                      void billService.cancel(bill.id, cancelReason.trim())
+                        .then(async () => {
+                          toast.success('Bill cancelled');
+                          setCancelOpen(false);
+                          setCancelReason('');
+                          await load();
+                        })
+                        .catch((error: unknown) => setCancelError(error instanceof Error ? error.message : 'Bill cancellation failed.'))
+                        .finally(() => setCancelSaving(false));
+                    }}
+                  >{cancelSaving ? 'Cancelling…' : 'Confirm cancellation'}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : null}
+          {canMarkPaid ? (
+            <AlertDialog open={paidOpen} onOpenChange={setPaidOpen}>
+              <AlertDialogTrigger asChild>
+                <Button size="sm">Mark as paid</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Confirm payment completion?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This records the bill as paid with your account and the completion time. A paid bill cannot be forwarded again.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                {paidError ? <p role="alert" className="text-sm text-rose-700">{paidError}</p> : null}
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={paidSaving}>Keep bill at Cash</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={paidSaving}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setPaidSaving(true);
+                      setPaidError(null);
+                      void billService.markPaid(bill.id)
+                        .then(async () => {
+                          toast.success('Payment marked as paid');
+                          setPaidOpen(false);
+                          await load();
+                        })
+                        .catch((error: unknown) => setPaidError(error instanceof Error ? error.message : 'Payment completion failed.'))
+                        .finally(() => setPaidSaving(false));
+                    }}
+                  >{paidSaving ? 'Recording payment…' : 'Confirm payment'}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : null}
         </PageHeader>
 
         {transitions.length > 0 ? (
@@ -148,13 +276,6 @@ export default function BillDetailPage() {
             {trackingError ? <p role="alert" className="mt-3 text-sm text-rose-700">{trackingError}</p> : null}
           </section>
         ) : null}
-
-        <section className="rounded-lg border border-border bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-semibold text-foreground">Progress</h2>
-          <div className="mt-4">
-            <StageTracker currentUnit={String(bill.currentUnit)} status={bill.status} visitedUnits={visitedUnits.map(String)} units={units.map((unit) => ({ ...unit, key: String(unit.id) }))} />
-          </div>
-        </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-lg border border-border bg-white p-5 shadow-sm">
@@ -218,7 +339,7 @@ export default function BillDetailPage() {
           <h2 className="text-sm font-semibold text-foreground">Tracking history</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Internal remarks are visible to authorised staff only and are never shown to vendors.</p>
           <div className="mt-4">
-            {events ? <TrackingTimeline events={events} showInternal /> : <Skeleton className="h-32" />}
+            {events ? <TrackingTimeline events={events} showInternal units={units} /> : <Skeleton className="h-32" />}
           </div>
         </section>
       </div>
