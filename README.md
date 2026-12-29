@@ -39,4 +39,5 @@ Currently under development, with a focus on backend integration, authentication
 **Jershon Paul Isaac R.**
 
 B.E. Computer Science and Engineering
+jershonpaulisaac@gmail.com
 
