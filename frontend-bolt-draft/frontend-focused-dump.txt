@@ -1,0 +1,1413 @@
+
+
+========== .\next.config.js ==========
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  images: { unoptimized: true },
+};
+
+module.exports = nextConfig;
+
+
+========== .\package.json ==========
+{
+  "name": "nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.9.0",
+    "@netlify/plugin-nextjs": "^5.15.1",
+    "@next/swc-wasm-nodejs": "13.5.1",
+    "@radix-ui/react-accordion": "^1.2.0",
+    "@radix-ui/react-alert-dialog": "^1.1.1",
+    "@radix-ui/react-aspect-ratio": "^1.1.0",
+    "@radix-ui/react-avatar": "^1.1.0",
+    "@radix-ui/react-checkbox": "^1.1.1",
+    "@radix-ui/react-collapsible": "^1.1.0",
+    "@radix-ui/react-context-menu": "^2.2.1",
+    "@radix-ui/react-dialog": "^1.1.1",
+    "@radix-ui/react-dropdown-menu": "^2.1.1",
+    "@radix-ui/react-hover-card": "^1.1.1",
+    "@radix-ui/react-label": "^2.1.0",
+    "@radix-ui/react-menubar": "^1.1.1",
+    "@radix-ui/react-navigation-menu": "^1.2.0",
+    "@radix-ui/react-popover": "^1.1.1",
+    "@radix-ui/react-progress": "^1.1.0",
+    "@radix-ui/react-radio-group": "^1.2.0",
+    "@radix-ui/react-scroll-area": "^1.1.0",
+    "@radix-ui/react-select": "^2.1.1",
+    "@radix-ui/react-separator": "^1.1.0",
+    "@radix-ui/react-slider": "^1.2.0",
+    "@radix-ui/react-slot": "^1.1.0",
+    "@radix-ui/react-switch": "^1.1.0",
+    "@radix-ui/react-tabs": "^1.1.0",
+    "@radix-ui/react-toast": "^1.2.1",
+    "@radix-ui/react-toggle": "^1.1.0",
+    "@radix-ui/react-toggle-group": "^1.1.0",
+    "@radix-ui/react-tooltip": "^1.1.2",
+    "@supabase/supabase-js": "^2.58.0",
+    "@types/node": "20.6.2",
+    "@types/react": "18.2.22",
+    "@types/react-dom": "18.2.7",
+    "autoprefixer": "10.4.15",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.0.0",
+    "date-fns": "^3.6.0",
+    "embla-carousel-react": "^8.3.0",
+    "eslint": "8.49.0",
+    "eslint-config-next": "13.5.1",
+    "input-otp": "^1.2.4",
+    "lucide-react": "^0.446.0",
+    "next": "13.5.1",
+    "next-themes": "^0.3.0",
+    "postcss": "8.4.30",
+    "react": "18.2.0",
+    "react-day-picker": "^8.10.1",
+    "react-dom": "18.2.0",
+    "react-hook-form": "^7.53.0",
+    "react-resizable-panels": "^2.1.3",
+    "recharts": "^2.12.7",
+    "sonner": "^1.5.0",
+    "tailwind-merge": "^2.5.2",
+    "tailwindcss": "3.3.3",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "5.2.2",
+    "vaul": "^0.9.9",
+    "zod": "^3.23.8"
+  }
+}
+
+
+========== .\tailwind.config.ts ==========
+import type { Config } from 'tailwindcss';
+
+const config: Config = {
+  darkMode: ['class'],
+  content: [
+    './pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'gradient-conic':
+          'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
+      },
+      colors: {
+        background: 'hsl(var(--background))',
+        foreground: 'hsl(var(--foreground))',
+        card: {
+          DEFAULT: 'hsl(var(--card))',
+          foreground: 'hsl(var(--card-foreground))',
+        },
+        popover: {
+          DEFAULT: 'hsl(var(--popover))',
+          foreground: 'hsl(var(--popover-foreground))',
+        },
+        primary: {
+          DEFAULT: 'hsl(var(--primary))',
+          foreground: 'hsl(var(--primary-foreground))',
+        },
+        secondary: {
+          DEFAULT: 'hsl(var(--secondary))',
+          foreground: 'hsl(var(--secondary-foreground))',
+        },
+        muted: {
+          DEFAULT: 'hsl(var(--muted))',
+          foreground: 'hsl(var(--muted-foreground))',
+        },
+        accent: {
+          DEFAULT: 'hsl(var(--accent))',
+          foreground: 'hsl(var(--accent-foreground))',
+        },
+        destructive: {
+          DEFAULT: 'hsl(var(--destructive))',
+          foreground: 'hsl(var(--destructive-foreground))',
+        },
+        border: 'hsl(var(--border))',
+        input: 'hsl(var(--input))',
+        ring: 'hsl(var(--ring))',
+        chart: {
+          '1': 'hsl(var(--chart-1))',
+          '2': 'hsl(var(--chart-2))',
+          '3': 'hsl(var(--chart-3))',
+          '4': 'hsl(var(--chart-4))',
+          '5': 'hsl(var(--chart-5))',
+        },
+      },
+      keyframes: {
+        'accordion-down': {
+          from: {
+            height: '0',
+          },
+          to: {
+            height: 'var(--radix-accordion-content-height)',
+          },
+        },
+        'accordion-up': {
+          from: {
+            height: 'var(--radix-accordion-content-height)',
+          },
+          to: {
+            height: '0',
+          },
+        },
+      },
+      animation: {
+        'accordion-down': 'accordion-down 0.2s ease-out',
+        'accordion-up': 'accordion-up 0.2s ease-out',
+      },
+    },
+  },
+  plugins: [require('tailwindcss-animate')],
+};
+export default config;
+
+
+========== .\tsconfig.json ==========
+{
+  "compilerOptions": {
+    "target": "es5",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+
+
+========== .\app\globals.css ==========
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 95%;
+  --foreground: 210 25% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 210 25% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 210 25% 15%;
+  --primary: 188 47% 32%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 205 34% 84%;
+  --secondary-foreground: 198 44% 24%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 210 12% 42%;
+  --accent: 168 40% 50%;
+  --accent-foreground: 172 45% 15%;
+  --destructive: 0 68% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 210 18% 89%;
+  --input: 210 18% 84%;
+  --ring: 188 47% 32%;
+  --radius: 0.375rem;
+  --success: 168 40% 40%;
+  --success-foreground: 0 0% 100%;
+  --warning: 36 84% 42%;
+  --warning-foreground: 0 0% 100%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'cv02', 'cv03', 'cv04';
+  }
+}
+
+@layer utilities {
+  .bg-dotted {
+    background-image: radial-gradient(rgba(43, 103, 119, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .bg-grid {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+}
+
+
+========== .\app\layout.tsx ==========
+import './globals.css';
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import { Toaster } from '@/components/ui/sonner';
+
+const inter = Inter({ subsets: ['latin'] });
+
+export const metadata: Metadata = {
+  title: 'VOC Port – E-Billing & Invoice Tracking System',
+  description:
+    'Digital bill registration, workflow tracking and e-billing for V.O. Chidambaranar Port Authority.',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className="h-full">
+      <body className={`${inter.className} min-h-full antialiased`}>
+        {children}
+        <Toaster richColors position="top-right" />
+      </body>
+    </html>
+  );
+}
+
+
+========== .\app\page.tsx ==========
+import Link from 'next/link';
+import { Logo } from '@/components/branding/logo';
+import { Button } from '@/components/ui/button';
+import { APP_ORG } from '@/config/app';
+import { Workflow, Building2, ShieldCheck, ArrowRight, FileCheck2, Bell } from 'lucide-react';
+
+const FEATURES = [
+  {
+    icon: Workflow,
+    title: 'End-to-end bill workflow',
+    body: 'From DAK registration to cash disbursement — every movement recorded with timestamps, responsibility and remarks.',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Vendor transparency',
+    body: 'Vendors track their own bills in real time and see exactly where each invoice sits, without phone follow-ups.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Role-based access',
+    body: 'Staff, vendor and administration portals with permissions enforced on every action. Internal remarks never leave the staff view.',
+  },
+  {
+    icon: Bell,
+    title: 'Notifications',
+    body: 'Automatic alerts when a bill moves, stalls, needs clarification or gets paid.',
+  },
+];
+
+export default function LandingPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-white">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Logo />
+          <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
+            <span>Staff</span>
+            <span>Vendors</span>
+            <span>Administration</span>
+          </nav>
+          <Link href="/login" className="text-sm font-medium text-brand hover:text-brand-deep">
+            Sign in
+          </Link>
+        </div>
+      </header>
+
+      <main>
+        <section className="border-b border-border bg-white">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-24">
+            <div>
+              <p className="text-sm font-medium uppercase tracking-wide text-brand-teal">{APP_ORG}</p>
+              <h1 className="mt-3 text-4xl font-semibold tracking-tight text-brand-deep sm:text-5xl">
+                E-Billing &amp; Invoice Tracking
+              </h1>
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+                A single digital record for every bill entering the port — registered at DAK, tracked through
+                departments, finance and audit, and paid through the cash section. No lost files, no blind waiting.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="h-11">
+                  <Link href="/login">
+                    Sign in to your portal <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="h-11">
+                  <Link href="/vendor/login">Vendor portal</Link>
+                </Button>
+              </div>
+            </div>
+            <div className="relative hidden rounded-lg bg-brand p-6 text-white shadow-sm lg:block">
+              <div className="absolute inset-0 bg-grid rounded-lg" aria-hidden />
+              <div className="relative space-y-4">
+                <p className="text-xs font-medium uppercase tracking-widest text-white/60">Live bill tracking</p>
+                {[
+                  { ref: 'VOC/2026/B/0341', desc: 'Berth No.9 fender repair', stage: 'Finance & Accounts' },
+                  { ref: 'VOC/2026/B/0342', desc: 'High-mast lighting maintenance', stage: 'Cash Section' },
+                  { ref: 'VOC/2026/B/0343', desc: 'Tug propeller overhaul', stage: 'Engineering Dept.' },
+                ].map((b) => (
+                  <div key={b.ref} className="flex items-center justify-between rounded-md bg-white/10 px-4 py-3 ring-1 ring-white/15">
+                    <div>
+                      <p className="font-mono text-sm font-medium">{b.ref}</p>
+                      <p className="text-xs text-white/60">{b.desc}</p>
+                    </div>
+                    <span className="rounded-full bg-brand-teal/25 px-2.5 py-1 text-xs font-medium text-white">{b.stage}</span>
+                  </div>
+                ))}
+                <p className="pt-2 text-xs text-white/50">Screenshot of a live tracking board in the staff portal.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">Built around the port&apos;s real billing process</h2>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="rounded-lg border border-border bg-white p-5 shadow-sm">
+                <span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand-mistLight text-brand-deep">
+                  <f.icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-sm font-semibold text-foreground">{f.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="border-t border-border bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+            <div className="grid gap-6 md:grid-cols-3">
+              {[
+                { title: 'Staff Portal', href: '/login', body: 'Register bills, move them through workflow stages, manage vendors and staff, and export reports.' },
+                { title: 'Vendor Portal', href: '/vendor/login', body: 'A mobile-first portal for vendors to submit details, follow every bill and receive payment updates.' },
+                { title: 'Administration', href: '/login', body: 'Manage accounts, departments, workflow units and permitted transitions from a dedicated console.' },
+              ].map((c) => (
+                <div key={c.title} className="flex flex-col rounded-lg border border-border p-5">
+                  <h3 className="text-sm font-semibold text-foreground">{c.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
+                  <Link href={c.href} className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-deep">
+                    Enter <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border bg-background">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <Logo />
+          <p>© {new Date().getFullYear()} {APP_ORG}. In-plant training project.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+
+========== .\app\login\page.tsx ==========
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Logo } from '@/components/branding/logo';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { authService } from '@/lib/api/services';
+import { setSession } from '@/lib/auth/session';
+import { DEMO_MODE } from '@/config/app';
+import { Loader2, AlertCircle } from 'lucide-react';
+
+export default function StaffLoginPage() {
+  const router = useRouter();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!username.trim() || !password) {
+      setError('Enter both username and password.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await authService.staffLogin(username, password);
+      setSession({ userId: 'stf-001', name: 'R. Karthikeyan', portal: 'staff', role: 'admin' });
+      router.replace('/staff/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md">
+        <div className="mb-6 flex justify-center">
+          <Link href="/"><Logo /></Link>
+        </div>
+        <div className="rounded-lg border border-border bg-white p-6 shadow-sm sm:p-8">
+          <h1 className="text-lg font-semibold text-foreground">Staff sign in</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Use your port staff account credentials.</p>
+          {DEMO_MODE ? (
+            <div className="mt-4 flex items-start gap-2 rounded-md border border-sky-200 bg-sky-50 px-3 py-2.5 text-xs text-sky-800">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              Demo mode is active: any username and password will open the staff portal with sample data. No real credentials are verified.
+            </div>
+          ) : null}
+          {error ? (
+            <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800">{error}</div>
+          ) : null}
+          <form onSubmit={onSubmit} className="mt-5 space-y-4" noValidate>
+            <div className="space-y-1.5">
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                autoComplete="username"
+                placeholder="e.g. karthikeyan.r"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              Sign in
+            </Button>
+          </form>
+          <p className="mt-5 text-center text-sm text-muted-foreground">
+            Are you a vendor?{' '}
+            <Link href="/vendor/login" className="font-medium text-brand hover:text-brand-deep">
+              Sign in here
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+========== .\app\staff\attachments\page.tsx ==========
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { StaffShell } from '@/components/layout/staff-shell';
+import { PageHeader, EmptyState } from '@/components/layout/page-header';
+import { billService } from '@/lib/api/services';
+import { BILLS } from '@/lib/demo/data';
+import { FileUpload, FileIcon } from '@/components/bills/file-upload';
+import { formatFileSize, formatDate } from '@/lib/format';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Search, Paperclip } from 'lucide-react';
+import type { Attachment, Bill } from '@/types';
+
+export default function AttachmentsPage() {
+  const [bills, setBills] = useState<Bill[] | null>(null);
+  const [billId, setBillId] = useState<string>('all');
+  const [attachments, setAttachments] = useState<Attachment[] | null>(null);
+  const [search, setSearch] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    billService.list().then(setBills).catch(() => setBills([]));
+  }, []);
+
+  useEffect(() => {
+    if (!bills?.length) return;
+    const target = billId === 'all' ? bills[0] : bills.find((b) => b.id === billId);
+    if (!target) return;
+    setAttachments(null);
+    billService.attachments(target.id).list().then(setAttachments);
+  }, [bills, billId, reloadKey]);
+
+  const selectedBill = useMemo(() => {
+    if (!bills?.length) return null;
+    return billId === 'all' ? bills[0] : bills.find((b) => b.id === billId) ?? bills[0];
+  }, [bills, billId]);
+
+  const filtered = (attachments ?? []).filter((a) => a.filename.toLowerCase().includes(search.trim().toLowerCase()));
+
+  return (
+    <StaffShell>
+      <div className="space-y-5">
+        <PageHeader title="Attachments" description="Upload and manage supporting documents for any registered bill." />
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Select value={billId} onValueChange={setBillId}>
+            <SelectTrigger aria-label="Select bill"><SelectValue placeholder="Select a bill" /></SelectTrigger>
+            <SelectContent>
+              {(bills ?? []).map((b) => (
+                <SelectItem key={b.id} value={b.id}>{b.trackingRef} – {b.vendorInvoiceNo}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input className="pl-9" placeholder="Search by filename…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+        </div>
+
+        {selectedBill ? (
+          <FileUpload billId={selectedBill.id} onUploaded={() => setReloadKey((k) => k + 1)} />
+        ) : null}
+
+        {!attachments ? (
+          <div className="space-y-2">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14" />)}
+          </div>
+        ) : filtered.length === 0 ? (
+          <EmptyState title="No attachments" description="Upload a PDF, JPG, JPEG or PNG document for this bill." icon={Paperclip} />
+        ) : (
+          <ul className="divide-y divide-border rounded-lg border border-border bg-white shadow-sm">
+            {filtered.map((a) => (
+              <li key={a.id} className="flex items-center gap-3 px-4 py-3">
+                <FileIcon type={a.fileType} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{a.filename}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {a.fileType.toUpperCase()} · {formatFileSize(a.sizeBytes)} · uploaded {formatDate(a.uploadedOn)} by {a.uploadedBy}
+                  </p>
+                </div>
+                <span className="hidden rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground sm:inline">
+                  {BILLS.find((b) => b.id === a.billId)?.trackingRef ?? a.billId}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </StaffShell>
+  );
+}
+
+
+========== .\app\staff\bills\page.tsx ==========
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { StaffShell } from '@/components/layout/staff-shell';
+import { PageHeader, EmptyState } from '@/components/layout/page-header';
+import { StatusBadge } from '@/components/bills/status-badge';
+import { billService, masterDataService, workflowService } from '@/lib/api/services';
+import { VENDORS } from '@/lib/demo/data';
+import { formatMoney, formatDate } from '@/lib/format';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { STATUS_LABELS } from '@/config/app';
+import { Eye, Search, ChevronLeft, ChevronRight, ArrowUpDown } from 'lucide-react';
+import type { Bill, Department, WorkflowUnit, BillStatus } from '@/types';
+
+const PAGE_SIZE = 8;
+
+export default function AllBillsPage() {
+  const [bills, setBills] = useState<Bill[] | null>(null);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [units, setUnits] = useState<WorkflowUnit[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const [search, setSearch] = useState('');
+  const [dept, setDept] = useState<string>('all');
+  const [unit, setUnit] = useState<string>('all');
+  const [status, setStatus] = useState<string>('all');
+  const [page, setPage] = useState(1);
+  const [sortDesc, setSortDesc] = useState(true);
+
+  useEffect(() => {
+    Promise.all([billService.list(), Promise.resolve(masterDataService.departments()), workflowService.units()])
+      .then(([b, d, u]) => {
+        setBills(b);
+        setDepartments(d);
+        setUnits(u);
+      })
+      .catch(() => setError('Could not load bills. The backend may be unavailable.'));
+  }, []);
+
+  const filtered = useMemo(() => {
+    if (!bills) return [];
+    const q = search.trim().toLowerCase();
+    let out = bills.filter((b) => {
+      if (dept !== 'all' && b.departmentId !== dept) return false;
+      if (unit !== 'all' && b.currentUnit !== unit) return false;
+      if (status !== 'all' && b.status !== status) return false;
+      if (q) {
+        const hay = `${b.trackingRef} ${b.vendorInvoiceNo} ${b.description}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    out = out.sort((a, b) => (sortDesc ? b.registeredOn.localeCompare(a.registeredOn) : a.registeredOn.localeCompare(b.registeredOn)));
+    return out;
+  }, [bills, search, dept, unit, status, sortDesc]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const deptName = (id: string) => departments.find((d) => d.id === id)?.name ?? id;
+  const unitName = (key: string) => units.find((u) => u.key === key)?.name ?? key;
+
+  const resetFilters = () => { setSearch(''); setDept('all'); setUnit('all'); setStatus('all'); setPage(1); };
+
+  return (
+    <StaffShell>
+      <div className="space-y-5">
+        <PageHeader title="All Bills" description="Every bill registered in the system, across all departments and stages.">
+          <Button asChild>
+            <Link href="/staff/bills/register">Register Bill</Link>
+          </Button>
+        </PageHeader>
+
+        <div className="grid gap-3 rounded-lg border border-border bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
+          <div className="relative sm:col-span-2">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              placeholder="Search reference, invoice no. or description…"
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            />
+          </div>
+          <Select value={dept} onValueChange={(v) => { setDept(v); setPage(1); }}>
+            <SelectTrigger><SelectValue placeholder="Department" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All departments</SelectItem>
+              {departments.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={unit} onValueChange={(v) => { setUnit(v); setPage(1); }}>
+            <SelectTrigger><SelectValue placeholder="Workflow unit" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All workflow units</SelectItem>
+              {units.map((u) => <SelectItem key={u.key} value={u.key}>{u.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
+            <SelectTrigger><SelectValue placeholder="Status" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              {Object.entries(STATUS_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {error ? (
+          <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>
+        ) : !bills ? (
+          <div className="space-y-2 rounded-lg border border-border bg-white p-4 shadow-sm">
+            {Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-10 animate-pulse rounded bg-muted" />)}
+          </div>
+        ) : pageRows.length === 0 ? (
+          <EmptyState
+            title="No bills match your filters"
+            description="Try adjusting the search text or clearing a filter."
+            action={<Button variant="outline" size="sm" onClick={resetFilters}>Clear filters</Button>}
+          />
+        ) : (
+          <div className="overflow-hidden rounded-lg border border-border bg-white shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[980px] text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                    <th className="px-4 py-2.5 font-medium">Tracking Ref</th>
+                    <th className="px-4 py-2.5 font-medium">Invoice No.</th>
+                    <th className="px-4 py-2.5 font-medium">Vendor</th>
+                    <th className="px-4 py-2.5 font-medium">Department</th>
+                    <th className="px-4 py-2.5 font-medium">Workflow Unit</th>
+                    <th className="px-4 py-2.5 font-medium">Status</th>
+                    <th className="px-4 py-2.5 font-medium">
+                      <button className="inline-flex items-center gap-1" onClick={() => setSortDesc((s) => !s)}>
+                        Bill Date <ArrowUpDown className="h-3 w-3" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-2.5 text-right font-medium">Amount</th>
+                    <th className="px-4 py-2.5 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {pageRows.map((b: Bill) => (
+                    <tr key={b.id} className="hover:bg-muted/40">
+                      <td className="px-4 py-2.5">
+                        <Link href={`/staff/bills/${b.id}`} className="font-mono text-xs font-medium text-brand hover:underline">
+                          {b.trackingRef}
+                        </Link>
+                        <p className="text-[11px] text-muted-foreground">Reg. {formatDate(b.registeredOn)}</p>
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-xs">{b.vendorInvoiceNo}</td>
+                      <td className="px-4 py-2.5">{VENDORS.find((v) => v.id === b.vendorId)?.name ?? b.vendorId}</td>
+                      <td className="px-4 py-2.5">{deptName(b.departmentId)}</td>
+                      <td className="px-4 py-2.5">{unitName(b.currentUnit)}</td>
+                      <td className="px-4 py-2.5"><StatusBadge status={b.status} /></td>
+                      <td className="px-4 py-2.5">{formatDate(b.billDate)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">{formatMoney(b.amount, b.currency)}</td>
+                      <td className="px-4 py-2.5 text-right">
+                        <Button asChild variant="ghost" size="sm">
+                          <Link href={`/staff/bills/${b.id}`} aria-label={`View ${b.trackingRef}`}>
+                            <Eye className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
+              <p className="text-muted-foreground">
+                Showing {pageRows.length} of {filtered.length} bills
+              </p>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+                <Button variant="outline" size="sm" disabled={page === totalPages} onClick={() => setPage((p) => p + 1)}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </StaffShell>
+  );
+}
+
+
+========== .\app\staff\bills\register\page.tsx ==========
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { StaffShell } from '@/components/layout/staff-shell';
+import { PageHeader } from '@/components/layout/page-header';
+import { billService, vendorService } from '@/lib/api/services';
+import { DEPARTMENTS } from '@/lib/demo/data';
+import type { Vendor } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { toast } from 'sonner';
+import { Loader2, RotateCcw, CircleCheck, AlertCircle, Info } from 'lucide-react';
+import type { Bill } from '@/types';
+import { DEMO_MODE } from '@/config/app';
+
+interface FormState {
+  vendorId: string;
+  vendorInvoiceNo: string;
+  departmentId: string;
+  billDate: string;
+  amount: string;
+  currency: Bill['currency'];
+  description: string;
+}
+
+const initial: FormState = {
+  vendorId: '',
+  vendorInvoiceNo: '',
+  departmentId: '',
+  billDate: '',
+  amount: '',
+  currency: 'INR',
+  description: '',
+};
+
+export default function RegisterBillPage() {
+  const router = useRouter();
+  const [form, setForm] = useState<FormState>(initial);
+  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [saving, setSaving] = useState(false);
+  const [registered, setRegistered] = useState<{ ref: string; id: string } | null>(null);
+
+  const vendorList = useVendors();
+  const departments = DEPARTMENTS;
+
+  function set<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((f) => ({ ...f, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: undefined }));
+  }
+
+  function validate(): boolean {
+    const e: Partial<Record<keyof FormState, string>> = {};
+    if (!form.vendorId) e.vendorId = 'Select the vendor this bill belongs to.';
+    if (!form.vendorInvoiceNo.trim()) e.vendorInvoiceNo = 'Vendor invoice number is required.';
+    if (!form.departmentId) e.departmentId = 'Select the responsible department.';
+    if (!form.billDate) e.billDate = 'Bill date is required.';
+    else if (new Date(form.billDate) > new Date()) e.billDate = 'Bill date cannot be in the future.';
+    const amt = Number(form.amount);
+    if (!form.amount.trim()) e.amount = 'Bill amount is required.';
+    else if (Number.isNaN(amt) || amt <= 0) e.amount = 'Enter a valid amount greater than zero.';
+    if (!form.description.trim()) e.description = 'A short description is required.';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  async function onSubmit(ev: React.FormEvent) {
+    ev.preventDefault();
+    if (!validate()) return;
+    setSaving(true);
+    try {
+      const bill = await billService.create({
+        vendorId: form.vendorId,
+        vendorInvoiceNo: form.vendorInvoiceNo.trim(),
+        departmentId: form.departmentId,
+        billDate: new Date(form.billDate).toISOString(),
+        amount: Number(form.amount),
+        currency: form.currency,
+        description: form.description.trim(),
+        registeredBy: 'R. Karthikeyan',
+      });
+      if (DEMO_MODE) {
+        setRegistered({ ref: bill.trackingRef, id: bill.id });
+        toast.info('Saved locally (demo mode)', { description: 'This registration was not sent to the server.' });
+      } else {
+        setRegistered({ ref: bill.trackingRef, id: bill.id });
+        toast.success('Bill registered', { description: `Tracking reference ${bill.trackingRef} was issued by the backend.` });
+      }
+    } catch (err) {
+      toast.error('Registration failed', { description: err instanceof Error ? err.message : 'The bill could not be registered.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (registered) {
+    return (
+      <StaffShell>
+        <div className="mx-auto max-w-lg py-10 text-center">
+          <CircleCheck className="mx-auto h-12 w-12 text-brand-teal" />
+          <h1 className="mt-4 text-xl font-semibold text-foreground">Bill recorded</h1>
+          {DEMO_MODE ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Demo mode: this record exists only in this browser session. The tracking reference below is a sample, not a server-issued number.
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              The backend issued tracking reference <span className="font-mono font-medium text-foreground">{registered.ref}</span>.
+            </p>
+          )}
+          <p className="mt-4 font-mono text-lg font-semibold text-brand-deep">{registered.ref}</p>
+          <div className="mt-6 flex justify-center gap-3">
+            <Button onClick={() => router.push(`/staff/bills/${registered.id}`)}>Open bill</Button>
+            <Button variant="outline" onClick={() => { setForm(initial); setRegistered(null); }}>
+              Register another
+            </Button>
+          </div>
+        </div>
+      </StaffShell>
+    );
+  }
+
+  return (
+    <StaffShell>
+      <div className="max-w-3xl space-y-5">
+        <PageHeader title="Register Bill" description="New bills enter the workflow at the DAK unit. The tracking reference is generated by the backend on submission." />
+        {DEMO_MODE ? (
+          <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+            Demo mode: submissions are stored locally in this browser only and are not sent to any server.
+          </div>
+        ) : null}
+        <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-lg border border-border bg-white p-5 shadow-sm sm:p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Vendor" required error={errors.vendorId} className="sm:col-span-2">
+              <Select value={form.vendorId || undefined} onValueChange={(v) => set('vendorId', v)}>
+                <SelectTrigger aria-label="Vendor"><SelectValue placeholder="Select vendor" /></SelectTrigger>
+                <SelectContent>
+                  {vendorList.filter((v) => v.active).map((v) => (
+                    <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="Vendor invoice number" required error={errors.vendorInvoiceNo}>
+              <Input value={form.vendorInvoiceNo} onChange={(e) => set('vendorInvoiceNo', e.target.value)} placeholder="e.g. SML/25-26/112" />
+            </Field>
+            <Field label="Responsible department" required error={errors.departmentId}>
+              <Select value={form.departmentId || undefined} onValueChange={(v) => set('departmentId', v)}>
+                <SelectTrigger aria-label="Department"><SelectValue placeholder="Select department" /></SelectTrigger>
+                <SelectContent>
+                  {departments.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="Bill date" required error={errors.billDate}>
+              <Input type="date" value={form.billDate} onChange={(e) => set('billDate', e.target.value)} max={new Date().toISOString().slice(0, 10)} />
+            </Field>
+            <div className="grid grid-cols-[1fr_110px] gap-3">
+              <Field label="Bill amount" required error={errors.amount}>
+                <Input type="number" min="0" step="0.01" value={form.amount} onChange={(e) => set('amount', e.target.value)} placeholder="0.00" />
+              </Field>
+              <Field label="Currency">
+                <Select value={form.currency} onValueChange={(v) => set('currency', v as Bill['currency'])}>
+                  <SelectTrigger aria-label="Currency"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="INR">INR</SelectItem>
+                    <SelectItem value="USD">USD</SelectItem>
+                    <SelectItem value="EUR">EUR</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
+            <Field label="Description" required error={errors.description} className="sm:col-span-2">
+              <Textarea rows={3} value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="What work or supply does this bill cover?" />
+            </Field>
+          </div>
+          <div className="flex flex-wrap gap-3 border-t border-border pt-4">
+            <Button type="submit" disabled={saving}>
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {saving ? 'Registering…' : 'Register bill'}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => { setForm(initial); setErrors({}); }}>
+              <RotateCcw className="mr-2 h-4 w-4" /> Reset
+            </Button>
+          </div>
+        </form>
+      </div>
+    </StaffShell>
+  );
+}
+
+function Field({
+  label, required, error, children, className,
+}: {
+  label: string; required?: boolean; error?: string; children: React.ReactNode; className?: string;
+}) {
+  return (
+    <div className={`space-y-1.5 ${className ?? ''}`}>
+      <Label>
+        {label} {required ? <span className="text-destructive">*</span> : <span className="text-muted-foreground">(optional)</span>}
+      </Label>
+      {children}
+      {error ? (
+        <p className="flex items-center gap-1 text-xs text-destructive"><AlertCircle className="h-3 w-3" /> {error}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function useVendors() {
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    vendorService.list()
+      .then((v) => { if (!cancelled) setVendors(v); })
+      .catch(() => { if (!cancelled) setVendors([]); });
+    return () => { cancelled = true; };
+  }, []);
+  return vendors;
+}
+
+
+========== .\app\staff\bills\[id]\page.tsx ==========
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { StaffShell } from '@/components/layout/staff-shell';
+import { PageHeader, EmptyState } from '@/components/layout/page-header';
+import { StatusBadge } from '@/components/bills/status-badge';
+import { StageTracker } from '@/components/tracking/stage-tracker';
+import { TrackingTimeline } from '@/components/tracking/tracking-timeline';
+import { FileUpload } from '@/components/bills/file-upload';
+import { billService } from '@/lib/api/services';
+import { VENDORS, DEPARTMENTS } from '@/lib/demo/data';
+import { formatMoney, formatDate, formatDateTime, formatFileSize } from '@/lib/format';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { Attachment, Bill, TrackingEvent, WorkflowUnitKey } from '@/types';
+import { ArrowLeft, FileText, Download } from 'lucide-react';
+import { toast } from 'sonner';
+import { DEMO_MODE } from '@/config/app';
+
+function unitName(key: WorkflowUnitKey) {
+  const UNITS: Record<string, string> = {
+    dak: 'DAK', engineering: 'Engineering Department', finance: 'Finance & Accounts',
+    audit: 'Internal Audit', cash: 'Cash Section', secretariat: 'Secretariat Section',
+  };
+  return UNITS[key] ?? key;
+}
+
+export default function BillDetailPage() {
+  const params = useParams<{ id: string }>();
+  const billId = params?.id as string;
+  const [bill, setBill] = useState<Bill | null>(null);
+  const [events, setEvents] = useState<TrackingEvent[] | null>(null);
+  const [attachments, setAttachments] = useState<Attachment[] | null>(null);
+  const [notFound, setNotFound] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const [b, evts, atts] = await Promise.all([
+        billService.get(billId),
+        billService.events(billId),
+        billService.attachments(billId).list(),
+      ]);
+      setBill(b);
+      setEvents(evts);
+      setAttachments(atts);
+    } catch {
+      setNotFound(true);
+    }
+  }, [billId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  if (notFound) {
+    return (
+      <StaffShell>
+        <div className="space-y-5">
+          <Button asChild variant="ghost" size="sm"><Link href="/staff/bills"><ArrowLeft className="mr-2 h-4 w-4" />Back to bills</Link></Button>
+          <EmptyState title="Bill not found" description="This bill may not exist in the current data source." />
+        </div>
+      </StaffShell>
+    );
+  }
+
+  if (!bill) {
+    return (
+      <StaffShell>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-40" />
+          <Skeleton className="h-64" />
+        </div>
+      </StaffShell>
+    );
+  }
+
+  const vendor = VENDORS.find((v) => v.id === bill.vendorId);
+  const department = DEPARTMENTS.find((d) => d.id === bill.departmentId);
+  const visitedUnits = Array.from(new Set(events?.map((e) => e.toUnit) ?? [])) as WorkflowUnitKey[];
+
+  return (
+    <StaffShell>
+      <div className="space-y-6">
+        <Button asChild variant="ghost" size="sm" className="-ml-2">
+          <Link href="/staff/bills"><ArrowLeft className="mr-2 h-4 w-4" />Back to bills</Link>
+        </Button>
+
+        <PageHeader
+          title={bill.trackingRef}
+          description={bill.description}
+        >
+          <StatusBadge status={bill.status} className="text-sm" />
+          <Button asChild variant="outline">
+            <Link href={`/staff/tracking?bill=${bill.id}`}>Update tracking</Link>
+          </Button>
+        </PageHeader>
+
+        <section className="rounded-lg border border-border bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-semibold text-foreground">Progress</h2>
+          <div className="mt-4">
+            <StageTracker currentUnit={bill.currentUnit} status={bill.status} visitedUnits={visitedUnits} />
+          </div>
+        </section>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="rounded-lg border border-border bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-foreground">Bill information</h2>
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+              <dt className="text-muted-foreground">Vendor</dt><dd>{vendor?.name ?? bill.vendorId}</dd>
+              <dt className="text-muted-foreground">Vendor invoice no.</dt><dd className="font-mono text-xs">{bill.vendorInvoiceNo}</dd>
+              <dt className="text-muted-foreground">Department</dt><dd>{department?.name ?? bill.departmentId}</dd>
+              <dt className="text-muted-foreground">Bill date</dt><dd>{formatDate(bill.billDate)}</dd>
+              <dt className="text-muted-foreground">Amount</dt><dd className="font-medium tabular-nums">{formatMoney(bill.amount, bill.currency)}</dd>
+              <dt className="text-muted-foreground">Registered on</dt><dd>{formatDateTime(bill.registeredOn)}</dd>
+              <dt className="text-muted-foreground">Registered by</dt><dd>{bill.registeredBy}</dd>
+              <dt className="text-muted-foreground">Last updated</dt><dd>{formatDateTime(bill.lastUpdated)}</dd>
+            </dl>
+          </section>
+          <section className="rounded-lg border border-border bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-foreground">Attachments</h2>
+            <div className="mt-4">
+              <FileUpload billId={bill.id} onUploaded={load} />
+            </div>
+            <ul className="mt-4 divide-y divide-border">
+              {(attachments ?? []).map((a) => (
+                <li key={a.id} className="flex items-center gap-3 py-2.5">
+                  <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{a.filename}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {a.fileType.toUpperCase()} · {formatFileSize(a.sizeBytes)} · {formatDate(a.uploadedOn)} · {a.uploadedBy}
+                    </p>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => toast.info('Demo mode', { description: 'Download requires the backend connection.' })}>
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </li>
+              ))}
+              {attachments && attachments.length === 0 ? (
+                <li className="py-3 text-sm text-muted-foreground">No attachments yet.</li>
+              ) : null}
+            </ul>
+          </section>
+        </div>
+
+        <section className="rounded-lg border border-border bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-semibold text-foreground">Tracking history</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">Internal remarks are visible to authorised staff only and are never shown to vendors.</p>
+          <div className="mt-4">
+            {events ? <TrackingTimeline events={events} showInternal /> : <Skeleton className="h-32" />}
+          </div>
+        </section>
+      </div>
+    </StaffShell>
+  );
+}
+
+
+========== .\app\staff\dashboard\page.tsx ==========
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { StaffShell } from '@/components/layout/staff-shell';
+import { StatCard, PageHeader, EmptyState } from '@/components/layout/page-header';
+import { StatusBadge } from '@/components/bills/status-badge';
+import { dashboardService, workflowService, masterDataService } from '@/lib/api/services';
+import { formatMoney, timeAgo } from '@/lib/format';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { FilePlus2, Files, Landmark, Wallet, CirclePause, CircleCheck, ArrowRight, Building2, Route } from 'lucide-react';
+import type { Bill, WorkflowUnit, Department } from '@/types';
+import { DEMO_MODE } from '@/config/app';
+
+type Stats = Awaited<ReturnType<typeof dashboardService.stats>>;
+
+export default function StaffDashboardPage() {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [units, setUnits] = useState<WorkflowUnit[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    Promise.all([dashboardService.stats(), workflowService.units(), Promise.resolve(masterDataService.departments())])
+      .then(([s, u, d]) => {
+        setStats(s);
+        setUnits(u);
+        setDepartments(d);
+      })
+      .catch(() => setError('Could not load dashboard data. The backend may be unavailable.'));
+  }, []);
+
+  const recentBills = stats?.bills.slice(0, 5) ?? [];
+  const updatedBills = stats?.bills.slice().sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated)).slice(0, 5) ?? [];
+  const unitCounts = units.map((u) => ({
+    unit: u,
+    count: stats?.bills.filter((b) => b.currentUnit === u.key).length ?? 0,
+  }));
+
+  return (
+    <StaffShell>
+      <div className="space-y-6">
+        <PageHeader
+          title="Dashboard"
+          description={DEMO_MODE ? 'Overview of bill movement across the port (demo data).' : 'Overview of bill movement across the port.'}
+        >
+          <Button asChild>
+            <Link href="/staff/bills/register">
+              <FilePlus2 className="mr-2 h-4 w-4" /> Register Bill
+            </Link>
+          </Button>
+        </PageHeader>
+
+        {error ? (
+          <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>
+        ) : !stats ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />)}
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <StatCard label="Total Bills" value={stats.total} tone="primary" icon={Files} />
+              <StatCard label="At DAK" value={stats.atDak} icon={Files} hint="awaiting dispatch" />
+              <StatCard label="At Departments" value={stats.atDepartments} icon={Building2} hint="technical scrutiny" />
+              <StatCard label="At Finance" value={stats.atFinance} icon={Landmark} hint="concurrence in progress" />
+              <StatCard label="At Cash" value={stats.atCash} icon={Wallet} hint="payment preparation" />
+              <StatCard label="Paid Bills" value={stats.paid} tone="accent" icon={CircleCheck} />
+              <StatCard label="On Hold" value={stats.onHold} tone="warning" icon={CirclePause} />
+              <div className="rounded-lg border border-border bg-white p-4 shadow-sm">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Quick actions</p>
+                <div className="mt-2 flex flex-col gap-1.5">
+                  <Button asChild variant="ghost" size="sm" className="justify-start px-2">
+                    <Link href="/staff/bills/register"><FilePlus2 className="mr-2 h-4 w-4" />Register a new bill</Link>
+                  </Button>
+                  <Button asChild variant="ghost" size="sm" className="justify-start px-2">
+                    <Link href="/staff/bills"><Files className="mr-2 h-4 w-4" />Browse all bills</Link>
+                  </Button>
+                  <Button asChild variant="ghost" size="sm" className="justify-start px-2">
+                    <Link href="/staff/workflow"><Route className="mr-2 h-4 w-4" />Manage workflow transitions</Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-2">
+              <section className="rounded-lg border border-border bg-white shadow-sm">
+                <header className="flex items-center justify-between border-b border-border px-4 py-3">
+                  <h2 className="text-sm font-semibold text-foreground">Recently registered bills</h2>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href="/staff/bills">View all <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
+                  </Button>
+                </header>
+                {recentBills.length ? (
+                  <table className="w-full text-sm">
+                    <tbody className="divide-y divide-border">
+                      {recentBills.map((b: Bill) => (
+                        <tr key={b.id} className="hover:bg-muted/50">
+                          <td className="px-4 py-2.5">
+                            <Link href={`/staff/bills/${b.id}`} className="font-mono text-xs font-medium text-brand hover:underline">
+                              {b.trackingRef}
+                            </Link>
+                            <p className="mt-0.5 max-w-[220px] truncate text-xs text-muted-foreground">{b.description}</p>
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{formatMoney(b.amount, b.currency)}</td>
+                          <td className="px-4 py-2.5 text-right"><StatusBadge status={b.status} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="p-4"><EmptyState title="No bills registered yet" description="Registered bills will appear here." /></div>
+                )}
+              </section>
+
+              <section className="rounded-lg border border-border bg-white shadow-sm">
+                <header className="flex items-center justify-between border-b border-border px-4 py-3">
+                  <h2 className="text-sm font-semibold text-foreground">Recently updated bills</h2>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href="/staff/tracking">Track <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
+                  </Button>
+                </header>
+                {updatedBills.length ? (
+                  <table className="w-full text-sm">
+                    <tbody className="divide-y divide-border">
+                      {updatedBills.map((b: Bill) => (
+                        <tr key={b.id} className="hover:bg-muted/50">
+                          <td className="px-4 py-2.5">
+                            <Link href={`/staff/bills/${b.id}`} className="font-mono text-xs font-medium text-brand hover:underline">
+                              {b.trackingRef}
+                            </Link>
+                            <p className="mt-0.5 text-xs text-muted-foreground">Updated {timeAgo(b.lastUpdated)}</p>
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <StatusBadge status={b.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className="p-4"><EmptyState title="Nothing updated yet" /></div>
+                )}
+              </section>
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-2">
+              <section className="rounded-lg border border-border bg-white p-4 shadow-sm">
+                <h2 className="text-sm font-semibold text-foreground">Department-wise overview</h2>
+                <div className="mt-4 space-y-2.5">
+                  {departments.map((d) => {
+                    const bills = stats.bills.filter((b) => b.departmentId === d.id);
+                    const pct = stats.total ? (bills.length / stats.total) * 100 : 0;
+                    return (
+                      <div key={d.id}>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-foreground">{d.name}</span>
+                          <span className="tabular-nums text-muted-foreground">{bills.length}</span>
+                        </div>
+                        <div className="mt-1 h-1.5 rounded-full bg-muted">
+                          <div className="h-1.5 rounded-full bg-brand-teal" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="rounded-lg border border-border bg-white p-4 shadow-sm">
+                <h2 className="text-sm font-semibold text-foreground">Workflow-stage overview</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {unitCounts.map(({ unit, count }) => (
+                    <div key={unit.id} className="flex items-center justify-between rounded-md border border-border px-3.5 py-3">
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{unit.name}</p>
+                        <p className="text-xs text-muted-foreground">{unit.description}</p>
+                      </div>
+                      <span className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-mistLight text-sm font-semibold text-brand-deep">
+                        {count}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+      </div>
+    </StaffShell>
+  );
+}
+
+
+========== .\lib\utils.ts ==========
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
